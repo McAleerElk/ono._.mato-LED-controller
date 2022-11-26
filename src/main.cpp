@@ -1,19 +1,22 @@
 #include <Arduino.h>
 
+#include "artnet.h"
+#include "config.h"
+#include "dmx.h"
+#include "led.h"
+#include "sd_card.h"
+
 #define LED 33
 
 void setup() {
   // put your setup code here, to run once:
   Serial.begin(115200);
   pinMode(LED, OUTPUT);
+  led_setup();
+  digitalWrite(LED, HIGH);
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
-  digitalWrite(LED, HIGH);
-  Serial.println("LED is on");
-  delay(500);
-  digitalWrite(LED, LOW);
-  Serial.println("LED is off");
-  delay(500);
+  led_loop();
 }
