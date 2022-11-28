@@ -8,19 +8,21 @@
 
 #define LED 33
 
+//Function declarations (before using them in setup or loop)
+//void setupSD_MMC();  //from sd_card.cpp. Initializes SD_MMC card or print
+
 void setup() {
+  //setupSD_MMC();
   // put your setup code here, to run once:
   Serial.begin(115200);
   pinMode(LED, OUTPUT);
   // led_setup();
   delay(5000);
   artnet_setup();
-
   digitalWrite(LED, HIGH);
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
-  // led_loop();
   artnet_loop();
 }
