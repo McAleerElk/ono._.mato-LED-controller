@@ -28,9 +28,14 @@ void onDmxFrame(uint16_t universe, uint16_t length, uint8_t sequence, uint8_t* d
 
 void artnet_setup(void)
 {
-
+  Serial.println("INSIDE art_net Setup");
   //Artnet setup
   artnet.begin();
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  delay(2000);
   //FastLED.addLeds<WS2812, DATA_PIN, GRB>(leds, numLeds);
   FastLED.addLeds<WS2811, 5, GRB>((CRGB*)leds, ledsPerStrip);
   FastLED.addLeds<WS2811, 12, GRB>((CRGB*)leds, ledsPerStrip, ledsPerStrip);

@@ -11,29 +11,7 @@
 #include <artnet_task.h>
 #include <sd_card.h>
 
-int ServerState = 1;  // 0 = access point
-
-/*
-TaskHandle_t Task1;
-//Master loop on core 0
-void Task1code( void * parameter) {
-  for(;;) {
-    //Code for task 0 - infinite loop
-   // (...)  
-    if (ArtnetWifiBool==true){
-      artnet.read();
-    }
-    // Now turn the LED off, then pause
-    if (ArtnetWifiBool==false){
-      for(int i=0;i<numLeds;i++)
-        {
-        leds[i] = CRGB::Black;
-        }
-      FastLED.show();
-      }
-  }
-}
-*/
+int ServerState = 0;  // 0 = access point
 
 void setup() {
 
@@ -41,21 +19,24 @@ void setup() {
   Serial.begin(115200);
   JustTheTest();
   setupSD_MMC();
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
   pinInit();
-  disableCore0WDT();
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  //disableCore0WDT();
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
+  Serial.println("HELLO");
   artnet_setup();
-
+    Serial.println("Finished art_net Setup");
+    delay(2000);
   APorWIFI(ServerState);  //Serverstate:   0 = AP, 1 = WiFi
-
-  /*
-  xTaskCreatePinnedToCore(
-      Task1code, // Function to implement the task 
-      "Task1", // Name of the task 
-      10000,  // Stack size in words 
-      NULL,  // Task input parameter 
-      0,  // Priority of the task 
-      &Task1,  // Task handle. 
-      0); // Core where the task should run */
 }
 
 void loop() {
