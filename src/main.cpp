@@ -19,12 +19,8 @@ void setup() {
   Serial.begin(115200);
   JustTheTest();
   setupSD_MMC();
-  pinInit();
+  pinInit();  
   //disableCore0WDT();
-  Serial.println("HELLO");
-  Serial.println("HELLO");
-  Serial.println("HELLO");
-  Serial.println("HELLO");
   APorWIFI(ServerState);  //Serverstate:   0 = AP, 1 = WiFi
   artnet_setup();
   Serial.println("Finished art_net Setup");
