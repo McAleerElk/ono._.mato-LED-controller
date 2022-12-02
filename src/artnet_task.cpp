@@ -36,13 +36,21 @@ void artnet_setup(void)
   Serial.println("HELLO");
   Serial.println("HELLO");
   delay(2000);
-  //FastLED.addLeds<WS2812, DATA_PIN, GRB>(leds, numLeds);
+
+
+
+  //FastLED.addLeds<WS2812, DATA_PIN, GRB>(leds, numLeds);   
   FastLED.addLeds<WS2811, 5, GRB>((CRGB*)leds, ledsPerStrip);
   FastLED.addLeds<WS2811, 12, GRB>((CRGB*)leds, ledsPerStrip, ledsPerStrip);
   FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, ledsPerStrip*2, ledsPerStrip);
   FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, ledsPerStrip*3, ledsPerStrip);
-  //Just The Test // Write to function
+
   JustTheTest();  // Blink all LED's blue during setup as means of debugging
+
+
+
+
+
   // onDmxFrame will execute every time a packet is received by the ESP32
   artnet.setArtDmxCallback(onDmxFrame);
 }
