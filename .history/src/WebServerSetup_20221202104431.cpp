@@ -15,11 +15,18 @@
 //#define LOCAL_SSID "Apple Network da6ff7"
 //#define LOCAL_PASS "jeanie18"
 
-#define LOCAL_SSID "TP-Link_44FD"
-#define LOCAL_PASS "88713748"
+//#define LOCAL_SSID "TP-Link_44FD"
+//#define LOCAL_PASS "88713748"
 
 //#define LOCAL_SSID "McA"
 //#define LOCAL_PASS "kodeneret"
+
+//Agnes
+#define LOCAL_SSID "Fibernet-60630060"
+#define LOCAL_PASS "617dL3kW"
+
+
+
 
 // once  you are read to go live these settings are what you client will connect to
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
@@ -161,7 +168,6 @@ void SendWebsite() {
 // code to send the main web page
 // I avoid string data types at all cost hence all the char mainipulation code
 void SendXML() {
-
   // Serial.println("sending xml");
 
   strcpy(XML, "<?xml version = '1.0'?>\n<Data>\n");
@@ -222,7 +228,6 @@ void SendXML() {
 
 // I think I got this code from the wifi example
 void printWifiStatus() {
-
   // print the SSID of the  network you're attached to:
   Serial.print("SSID: ");
   Serial.println(WiFi.SSID());

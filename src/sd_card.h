@@ -1,1 +1,0 @@
-void setupSD_MMC();
