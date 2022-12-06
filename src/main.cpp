@@ -26,8 +26,8 @@ int previousDataLength = 0;
 #define NUM_LEDS LED_WIDTH*LED_HEIGHT
 #define UNIVERSE_SIZE 64 //my setup is 170 leds per universe no matter if the last universe is not full.
 CRGB leds[NUM_LEDS];
-
 */
+
 ArtnetESP32 artnet;
 
 
