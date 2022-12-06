@@ -9,17 +9,13 @@
 #include <artnet_task.h>
 #include <sd_card.h>
 
-//DNS STUFF
-//#include "DNSServer.h"
-
 //#define LOCAL_SSID "Apple Network da6ff7"
 //#define LOCAL_PASS "jeanie18"
+//#define LOCAL_SSID "McA"
+//#define LOCAL_PASS "kodeneret"
 
 #define LOCAL_SSID "TP-Link_44FD"
 #define LOCAL_PASS "88713748"
-
-//#define LOCAL_SSID "McA"
-//#define LOCAL_PASS "kodeneret"
 
 // once  you are read to go live these settings are what you client will connect to
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
@@ -66,7 +62,6 @@ void pinInit(){
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, LED0);
 }
-
 // Dette kode er bevaret som brugbart eksempel vi kan bruge senere
 // function managed by an .on method to handle slider actions on the web page
 // this example will get the passed string called VALUE and conver to a pwm value
@@ -94,7 +89,6 @@ void UpdateSlider() {
   // now send it back
   server.send(200, "text/plain", buf); //Send web page
 }
-
 
 void ProcessButton_0() {
   LED0 = !LED0;
@@ -126,7 +120,6 @@ void ProcessButton_1() {
   Serial.println("Button 1 press");
   ArtnetWifiBool = !ArtnetWifiBool;
 
-  
   Serial.print("Button 1 "); Serial.println(LED0);
   // regardless if you want to send stuff back to client or not
   // you must have the send line--as it keeps the page running

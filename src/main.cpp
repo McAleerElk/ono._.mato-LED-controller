@@ -5,7 +5,6 @@
 #include <WiFiUdp.h>
 #include <FastLED.h>
 
-
 //Header files
 #include <WebServerSetup.h>
 #include <artnet_task.h>
@@ -17,7 +16,7 @@ void setup() {
 
   // standard stuff here
   Serial.begin(115200);
-  JustTheTest();
+  //JustTheTest();
   setupSD_MMC();
   pinInit();  
   //disableCore0WDT();
@@ -28,7 +27,6 @@ void setup() {
 
 void loop() {
   getRSSI(); //Get signal strength value
-  //Art(); //Artnet
   HandleClient(); // keeps webserver alive
-  Art();
+  //Art();
 }
