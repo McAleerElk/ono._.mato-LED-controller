@@ -11,9 +11,11 @@
 #include <sd_card.h>
 
 int ServerState = 1;  // 0 = access point
+int modeState = 0; 
+/*********** Function declaration ***********/
+void stateMachine();
 
 void setup() {
-
   // standard stuff here
   Serial.begin(115200);
   //JustTheTest();
@@ -29,4 +31,18 @@ void loop() {
   getRSSI(); //Get signal strength value
   HandleClient(); // keeps webserver alive
   //Art();
+  stateMachine();
+}
+
+
+void stateMachine(){
+
+/*
+  switch modeState
+  {
+  case 1:
+
+
+  }
+*/
 }

@@ -21,18 +21,21 @@
 // start your defines for pins for sensors, outputs etc.
 #define PIN_LED 33     //On board LED
 
-// variables to store measure data and sensor states
-int BitsA0 = 0, BitsA1 = 0;
+/*********** WebServer Variables ***********/
+int BitsA1 = 0;
 float VoltsA0 = 0, VoltsA1 = 0;
 int FanSpeed = 0;
-bool LED0 = false; 
-bool ArtnetWifiBool;
+bool ButtonLED = false;   // Formerly: LED0
+bool ButtonArtnet;  // Formerly: ButtonArtnet
 uint32_t SensorUpdate = 0;
 int FanRPM = 0;
 signed int rssi;              //signal intensity variable
 const char* SSID_forXML;      //SSID name sent to webserver
-char XML[2048];               // the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
-char buf[32];                 // just some buffer holder for char operations
+
+/************  ************/
+
+char XML[2048];               // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
+char buf[32];                 // buffer holder for char operations
 IPAddress Actual_IP;                    // variable for the IP reported when you connect to your homes intranet (during debug mode)
 IPAddress PageIP(192, 168, 1, 1);       // definitions of your desired intranet created by the ESP32
 IPAddress gateway(192, 168, 1, 1);
@@ -41,17 +44,18 @@ IPAddress ip;
 WebServer server(80);  // gotta create a server
 
 
-/*        FUNCTIONS          */
+/************ Functions ************/
 
 //initialize pins
-void pinInit(){
-    // turn off led
-  pinMode(PIN_LED, OUTPUT);
-  digitalWrite(PIN_LED, LED0);
+void pinInit()
+{
+  pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
+  digitalWrite(PIN_LED, ButtonLED);
 }
 
 // xxx
-void UpdateSlider() {
+void UpdateSlider() 
+{
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
   FanSpeed = t_state.toInt();
@@ -64,38 +68,42 @@ void UpdateSlider() {
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
 
-// xxx
-void ProcessButton_0() {
-  LED0 = !LED0;
-  digitalWrite(PIN_LED, LED0);
-  //Serial.print("Button 0 "); Serial.println(LED0);  
-    if (LED0) {
-    server.send(200, "text/plain", "1"); //Send web page
-    }
-    else {
-    server.send(200, "text/plain", "0"); //Send web page
-    }
+// LED Button
+void ProcessButtonLED() 
+{
+  Serial.println("ButtonLED press");
+  ButtonLED = !ButtonLED;
+  digitalWrite(PIN_LED, ButtonLED); 
+    if (ButtonLED) 
+    {server.send(200, "text/plain", "1");} //Send web page
+    else 
+    {server.send(200, "text/plain", "0");} //Send web page
 }
 
-// xxx
-void ProcessButton_1() {
-  // just a simple way to toggle a LED on/off. Much better ways to do this
-  Serial.println("Button 1 press");
-  ArtnetWifiBool = !ArtnetWifiBool;
-  Serial.print("Button 1 "); Serial.println(LED0);
+// Artnet Button
+void ProcessButtonArtnet() 
+{
+  Serial.println("ButtonArtnet press");
+  ButtonArtnet = !ButtonArtnet;
   server.send(200, "text/plain", ""); //Send web page
 }
 
 // code to send the main web page
-void SendWebsite() {
+void SendWebsite() 
+{
   Serial.println("sending web page");
   server.send(200, "text/html", PAGE_MAIN);   // PAGE_MAIN is a large char defined in SuperMon.h
 }
 
-// xxx
-void SendXML() {
-  // Serial.println("sending xml");
+/************ VALUES TO WebServer ************/
+void SendXML() 
+{
+  /************ Initialize XML ************/
   strcpy(XML, "<?xml version = '1.0'?>\n<Data>\n");
+
+  /************ Append variables to XML ************/
+    
+  /************ Initialize XML ************/
   sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
   strcat(XML, buf);
   sprintf(buf, "<IP1>%d</IP1>\n", Actual_IP[1]);
@@ -120,25 +128,28 @@ void SendXML() {
   sprintf(buf, "<V1>%d.%d</V1>\n", (int) (VoltsA1), abs((int) (VoltsA1 * 10)  - ((int) (VoltsA1) * 10)));
   strcat(XML, buf);
 
-  // show led0 status
-  if (LED0) {
-    strcat(XML, "<LED>1</LED>\n");
-  }
-  else {
-    strcat(XML, "<LED>0</LED>\n");
-  }
 
-  if (ArtnetWifiBool) {
-    strcat(XML, "<SWITCH>1</SWITCH>\n");
-  }
-  else {
-    strcat(XML, "<SWITCH>0</SWITCH>\n");
-  }
+
+  /************ BUTTONS ************/
+
+  // show ButtonLED status
+  if (ButtonLED) 
+  {strcat(XML, "<LED>1</LED>\n");}
+  else 
+  {strcat(XML, "<LED>0</LED>\n");}
+
+  // show ARTNET status
+  if (ButtonArtnet) 
+  {strcat(XML, "<SWITCH>1</SWITCH>\n");}
+  else 
+  {strcat(XML, "<SWITCH>0</SWITCH>\n");}
+
+
+
+    /************ Enclose XML & Send ************/
   strcat(XML, "</Data>\n");
-  Serial.println(XML);   //print the XML code to the serial monitor 
-  // Adjustment: use some text editor to get the size then pad and adjust char XML[2048]; above
-
   server.send(200, "text/xml", XML);
+  //Serial.println(XML);   //print the XML code to the serial monitor   // Adjustment: use some te  xt editor to get the size then pad and adjust char XML[2048]; above
 }
 
 // I think I got this code from the wifi example
@@ -162,6 +173,34 @@ void printWifiStatus() {
   Serial.print("Open http://");
   Serial.println(ip);
 }
+
+
+
+// Get signal strength
+ void getRSSI(){                           
+    if ((millis() - SensorUpdate) >= 50) 
+    {
+    SensorUpdate = millis();
+    rssi = WiFi.RSSI();   //Læser signalstyrke, som sendes til webserver
+    }
+ }
+
+// Keeps webserver alive
+ void HandleClient(){
+  server.handleClient();
+ }
+
+
+
+
+
+
+
+
+// Start connection and initialize webserver
+
+
+
 
 // Start wifi connection and initialize webserver
 int APorWIFI (int state) {
@@ -194,35 +233,24 @@ int APorWIFI (int state) {
   }
   
   printWifiStatus();
-                                  // this one is a page request, upon ESP getting / string the web page will be sent
-  server.on("/", SendWebsite);   // these calls will handle data coming back from your web page 
-  server.on("/xml", SendXML);     // upon esp getting /XML string, ESP will build and send the XML, this is how we refresh
-                                  // just parts of the web page
 
-                                  // upon ESP getting /UPDATE_SLIDER string, ESP will execute the UpdateSlider function
-                                  // same notion for the following .on calls
-                                  // add as many as you need to process incoming strings from your web page
-                                  // as you can imagine you will need to code some javascript in your web page to send such strings
-                                  // this process will be documented in the SuperMon.h web page code
+  // this one is a page request, upon ESP getting / string the web page will be sent
+  // these calls will handle data coming back from your web page 
+  // upon esp getting /XML string, ESP will build and send the XML, this is how we refresh
+  // just parts of the web page
+  // upon ESP getting /UPDATE_SLIDER string, ESP will execute the UpdateSlider function
+  // same notion for the following .on calls
+  // add as many as you need to process incoming strings from your web page
+  // as you can imagine you will need to code some javascript in your web page to send such strings
+  // this process will be documented in the SuperMon.h web page code
+  server.on("/", SendWebsite);
+  server.on("/xml", SendXML); 
   server.on("/UPDATE_SLIDER", UpdateSlider);
-  server.on("/BUTTON_0", ProcessButton_0);
-  server.on("/BUTTON_1", ProcessButton_1);
-  //server.on("/IP", updateIP);   // not necessary for this type I guess
+  server.on("/BUTTON_0", ProcessButtonLED);
+  server.on("/BUTTON_1", ProcessButtonArtnet);
+
+  //server.on("/IP", updateIP);   // Gonna be necessary for receiving string!!!
 
   server.begin();                           // finally begin the server
   return state;
 }
-
-// Get signal strength
- void getRSSI(){                           
-    if ((millis() - SensorUpdate) >= 50) 
-    {
-    SensorUpdate = millis();
-    rssi = WiFi.RSSI();   //Læser signalstyrke, som sendes til webserver
-    }
- }
-
-// Keeps webserver alive
- void HandleClient(){
-  server.handleClient();
- }
