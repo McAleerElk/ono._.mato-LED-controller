@@ -393,11 +393,10 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       xmldoc = xmlResponse.getElementsByTagName("SSID");
       message = xmldoc[0].firstChild.nodeValue;
       document.getElementById("SSID").innerHTML=message;
-      // A0
       
+      // RSSI
       xmldoc = xmlResponse.getElementsByTagName("RSSI"); //bits for A0
       message = xmldoc[0].firstChild.nodeValue;
-      
       if (message > 2048){
       color = "#aa0000";
       }

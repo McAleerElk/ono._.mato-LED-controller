@@ -8,34 +8,42 @@
 #include <artnet_task.h>
 #include <sd_card.h>
 
+/*********** Network credentials ***********/
+#define LOCAL_SSID "TP-Link_44FD"
+#define LOCAL_PASS "88713748"
 //#define LOCAL_SSID "Apple Network da6ff7"
 //#define LOCAL_PASS "jeanie18"
 //#define LOCAL_SSID "McA"
 //#define LOCAL_PASS "kodeneret"
 
-#define LOCAL_SSID "TP-Link_44FD"
-#define LOCAL_PASS "88713748"
+/*********** soft AP credentials ***********/
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
 #define AP_PASS "023456789"
 
-// start your defines for pins for sensors, outputs etc.
-#define PIN_LED 33     //On board LED
+/*********** Pin definition ***********/
+#define PIN_LED 33     
 
 /*********** WebServer Variables ***********/
 int BitsA1 = 0;
 float VoltsA0 = 0, VoltsA1 = 0;
 int FanSpeed = 0;
-bool ButtonLED = false;   // Formerly: LED0
-bool ButtonArtnet;  // Formerly: ButtonArtnet
-uint32_t SensorUpdate = 0;
-int FanRPM = 0;
-signed int rssi;              //signal intensity variable
-const char* SSID_forXML;      //SSID name sent to webserver
+signed int rssi;     //signal intensity variable
 
-/************  ************/
+/*********** WebServer Button Variables ***********/
+bool ButtonLED = false;         // Formerly: LED0
+bool ButtonArtnet;              // Formerly: ArtnetWifiBool
 
+int FanRPM = 0;  
+const char* SSIDname;           //SSID name sent to webserver
+
+/*********** Timers ***********/
+uint32_t RSSIUpdate = 0;
+
+/************ Buffers ************/
 char XML[2048];               // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
 char buf[32];                 // buffer holder for char operations
+
+/************ IP Configs ************/
 IPAddress Actual_IP;                    // variable for the IP reported when you connect to your homes intranet (during debug mode)
 IPAddress PageIP(192, 168, 1, 1);       // definitions of your desired intranet created by the ESP32
 IPAddress gateway(192, 168, 1, 1);
@@ -43,18 +51,16 @@ IPAddress subnet(255, 255, 255, 0);
 IPAddress ip; 
 WebServer server(80);  // gotta create a server
 
-
 /************ Functions ************/
 
-//initialize pins
-void pinInit()
+
+void pinInit() //initialize Built-in LED
 {
   pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
   digitalWrite(PIN_LED, ButtonLED);
 }
 
-// xxx
-void UpdateSlider() 
+void UpdateSlider() // Slider 
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
@@ -68,8 +74,8 @@ void UpdateSlider()
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
 
-// LED Button
-void ProcessButtonLED() 
+
+void ProcessButtonLED() // LED Button press (activated via Webserver)
 {
   Serial.println("ButtonLED press");
   ButtonLED = !ButtonLED;
@@ -80,8 +86,8 @@ void ProcessButtonLED()
     {server.send(200, "text/plain", "0");} //Send web page
 }
 
-// Artnet Button
-void ProcessButtonArtnet() 
+
+void ProcessButtonArtnet()  // Artnet Button (activated via Webserver)
 {
   Serial.println("ButtonArtnet press");
   ButtonArtnet = !ButtonArtnet;
@@ -112,12 +118,10 @@ void SendXML()
   strcat(XML, buf);
   sprintf(buf, "<IP3>%d</IP3>\n", Actual_IP[3]);
   strcat(XML, buf);
-  sprintf(buf, "<SSID>%s</SSID>\n", SSID_forXML); 
+  sprintf(buf, "<SSID>%s</SSID>\n", SSIDname); 
   strcat(XML, buf);
   sprintf(buf, "<RSSI>%d</RSSI>\n", rssi);
   strcat(XML, buf);
-
-  // send V
   sprintf(buf, "<V0>%d.%d</V0>\n", (int) (VoltsA0), abs((int) (VoltsA0 * 10)  - ((int) (VoltsA0) * 10)));
   strcat(XML, buf);
 
@@ -178,9 +182,9 @@ void printWifiStatus() {
 
 // Get signal strength
  void getRSSI(){                           
-    if ((millis() - SensorUpdate) >= 50) 
+    if ((millis() - RSSIUpdate) >= 50) 
     {
-    SensorUpdate = millis();
+    RSSIUpdate = millis();
     rssi = WiFi.RSSI();   //Læser signalstyrke, som sendes til webserver
     }
  }
@@ -191,49 +195,54 @@ void printWifiStatus() {
  }
 
 
-
-
-
-
-
-
-// Start connection and initialize webserver
-
-
-
-
-// Start wifi connection and initialize webserver
-int APorWIFI (int state) {
-  // if you have this #define USE_INTRANET,  you will connect to your home intranet, again makes debugging easier
-  if (state == 1){
+// Start wifi connection, initialize webserver and create .on page requests
+int APorWIFI (int state) 
+{
+ if (state == 1)  // Connect to wifi
+  {
     Serial.println("starting server on WiFi");
-    SSID_forXML = LOCAL_SSID; 
+    SSIDname = LOCAL_SSID; 
     WiFi.disconnect();
     WiFi.begin(LOCAL_SSID, LOCAL_PASS);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(200);
-    Serial.print(".");
+    while (WiFi.status() != WL_CONNECTED) 
+    {
+      delay(200);
+      Serial.print(".");
+    }
+    Serial.print("IP address: "); Serial.println(WiFi.localIP());
+    Actual_IP = WiFi.localIP();
+    state = 1;
   }
-  Serial.print("IP address: "); Serial.println(WiFi.localIP());
-  Actual_IP = WiFi.localIP();
-  state = 1;
-  }
-
-  if (state == 0){
+  if (state == 0) // Access point
+  {
     Serial.println("starting server as Acces Point");
-      SSID_forXML = AP_SSID; 
-      WiFi.disconnect(); 
-      WiFi.softAP(AP_SSID, AP_PASS);
-      delay(100);
-      WiFi.softAPConfig(PageIP, gateway, subnet);
-      delay(100);
-      Actual_IP = WiFi.softAPIP();
-      Serial.print("IP address: "); Serial.println(Actual_IP);
-      state = 0;
+    SSIDname = AP_SSID; 
+    WiFi.disconnect(); 
+    WiFi.softAP(AP_SSID, AP_PASS);
+    delay(100);
+    WiFi.softAPConfig(PageIP, gateway, subnet);
+    delay(100);
+    Actual_IP = WiFi.softAPIP();
+    Serial.print("IP address: "); Serial.println(Actual_IP);
+    state = 0;
   }
-  
-  printWifiStatus();
 
+  printWifiStatus(); // For debugging and knowing IP address in serial monitor 
+  
+  // Page request: 
+  server.on("/", SendWebsite);
+  server.on("/xml", SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
+  server.on("/UPDATE_SLIDER", UpdateSlider);    // execute the .on call which triggers a function
+  server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
+  server.on("/BUTTON_1", ProcessButtonArtnet);
+
+  //Start server
+  server.begin();                           // finally begin the server
+  return state;
+}
+
+
+  //* 
   // this one is a page request, upon ESP getting / string the web page will be sent
   // these calls will handle data coming back from your web page 
   // upon esp getting /XML string, ESP will build and send the XML, this is how we refresh
@@ -243,14 +252,3 @@ int APorWIFI (int state) {
   // add as many as you need to process incoming strings from your web page
   // as you can imagine you will need to code some javascript in your web page to send such strings
   // this process will be documented in the SuperMon.h web page code
-  server.on("/", SendWebsite);
-  server.on("/xml", SendXML); 
-  server.on("/UPDATE_SLIDER", UpdateSlider);
-  server.on("/BUTTON_0", ProcessButtonLED);
-  server.on("/BUTTON_1", ProcessButtonArtnet);
-
-  //server.on("/IP", updateIP);   // Gonna be necessary for receiving string!!!
-
-  server.begin();                           // finally begin the server
-  return state;
-}

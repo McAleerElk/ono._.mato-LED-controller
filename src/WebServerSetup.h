@@ -3,8 +3,11 @@ void pinInit();
 void getRSSI();
 void HandleClient();
 void Art();
-extern bool ArtnetWifiBool;
 
+
+/*********** WebServer Variables ***********/
+extern bool ButtonArtnet;
+extern bool ButtonLED;
 
 //void ArtnetSetup();
 

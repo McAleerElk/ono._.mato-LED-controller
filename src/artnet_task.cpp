@@ -10,7 +10,6 @@
 
 // Artnet
 ArtnetWifi artnet;
-//bool ArtnetWifiBool;  //if wifi is On or Not
 
 // LED Strip
 const int numLeds = 64*4; // Change if your setup has more or less LED's
@@ -58,12 +57,12 @@ void artnet_setup(void)
 void artnet_loop(void)
 {
 
-  if (ArtnetWifiBool==true)
+  if (ButtonArtnet==true)
     {
     artnet.read();
     }
   // Now turn the LED off, then pause
-  if (ArtnetWifiBool==false)
+  if (ButtonArtnet==false)
     {
       for(int i=0;i<numLeds;i++){
       leds[i] = CRGB::Black;
@@ -74,12 +73,12 @@ void artnet_loop(void)
 
 void Art()
 {  
-  if (ArtnetWifiBool==true)
+  if (ButtonArtnet==true)
     {
     artnet.read();
     }
   // Now turn the LED off, then pause
-  if (ArtnetWifiBool==false)
+  if (ButtonArtnet==false)
     {
       for(int i=0;i<numLeds;i++){
       leds[i] = CRGB::Black;
