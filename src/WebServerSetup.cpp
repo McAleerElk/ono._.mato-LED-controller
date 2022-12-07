@@ -3,7 +3,6 @@
 #include <WebServer.h>  // standard library
 #include "SuperMon.h"   // .h file that stores html page code
 
-
 //Header files
 #include <WebServerSetup.h>
 #include <artnet_task.h>
@@ -16,8 +15,6 @@
 
 #define LOCAL_SSID "TP-Link_44FD"
 #define LOCAL_PASS "88713748"
-
-// once  you are read to go live these settings are what you client will connect to
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
 #define AP_PASS "023456789"
 
@@ -32,133 +29,73 @@ bool LED0 = false;
 bool ArtnetWifiBool;
 uint32_t SensorUpdate = 0;
 int FanRPM = 0;
-
-//signal intensity variable
-signed int rssi;
-
-//SSID name sent to webserver
-const char* SSID_forXML; 
-
-// the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
-char XML[2048];
-
-// just some buffer holder for char operations
-char buf[32];
-
-// variable for the IP reported when you connect to your homes intranet (during debug mode)
-IPAddress Actual_IP;
-
-// definitions of your desired intranet created by the ESP32
-IPAddress PageIP(192, 168, 1, 1);
+signed int rssi;              //signal intensity variable
+const char* SSID_forXML;      //SSID name sent to webserver
+char XML[2048];               // the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
+char buf[32];                 // just some buffer holder for char operations
+IPAddress Actual_IP;                    // variable for the IP reported when you connect to your homes intranet (during debug mode)
+IPAddress PageIP(192, 168, 1, 1);       // definitions of your desired intranet created by the ESP32
 IPAddress gateway(192, 168, 1, 1);
 IPAddress subnet(255, 255, 255, 0);
 IPAddress ip; 
+WebServer server(80);  // gotta create a server
 
-// gotta create a server
-WebServer server(80);
 
+/*        FUNCTIONS          */
+
+//initialize pins
 void pinInit(){
     // turn off led
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, LED0);
 }
-// Dette kode er bevaret som brugbart eksempel vi kan bruge senere
-// function managed by an .on method to handle slider actions on the web page
-// this example will get the passed string called VALUE and conver to a pwm value
-// and control the fan speed
+
+// xxx
 void UpdateSlider() {
   String t_state = server.arg("VALUE");
-
   // conver the string sent from the web page to an int
   FanSpeed = t_state.toInt();
   Serial.print("UpdateSlider"); Serial.println(FanSpeed);
-  // now set the PWM duty cycle
   ledcWrite(0, FanSpeed);
-
-
-  // YOU MUST SEND SOMETHING BACK TO THE WEB PAGE--BASICALLY TO KEEP IT LIVE
-  // option 1: send no information back, but at least keep the page live
-  // server.send(200, "text/plain", ""); //Send web page
-  // option 2: send something back immediately, maybe a pass/fail indication, maybe a measured value
-  // here is how you send data back immediately and NOT through the general XML page update code
   FanRPM = map(FanSpeed, 0, 255, 0, 2400);
-  strcpy(buf, "");             // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
-  sprintf(buf, "%d", FanRPM);  // %d is signed interger
+  strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
+  sprintf(buf, "%d", FanRPM);           // %d is signed interger
   sprintf(buf, buf);
-
-  // now send it back
-  server.send(200, "text/plain", buf); //Send web page
+  server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
 
+// xxx
 void ProcessButton_0() {
   LED0 = !LED0;
   digitalWrite(PIN_LED, LED0);
-  Serial.print("Button 0 "); Serial.println(LED0);
-
-  // option 1 -- keep page live but dont send any thing
-  // here i don't need to send and immediate status, any status
-  // like the illumination status will be send in the main XML page update
-  // code
-  //server.send(200, "text/plain", ""); //Send web page
-
-  // option 2 -- keep page live AND send a status
-  // if you want to send feed back immediataly
-  // note you must have reading code in the java script
-  
+  //Serial.print("Button 0 "); Serial.println(LED0);  
     if (LED0) {
     server.send(200, "text/plain", "1"); //Send web page
     }
     else {
     server.send(200, "text/plain", "0"); //Send web page
     }
-  
 }
 
-// same notion for processing button_1
+// xxx
 void ProcessButton_1() {
   // just a simple way to toggle a LED on/off. Much better ways to do this
   Serial.println("Button 1 press");
   ArtnetWifiBool = !ArtnetWifiBool;
-
   Serial.print("Button 1 "); Serial.println(LED0);
-  // regardless if you want to send stuff back to client or not
-  // you must have the send line--as it keeps the page running
-  // if you don't want feedback from the MCU--or send all data via XML use this method
-  // sending feeback
   server.send(200, "text/plain", ""); //Send web page
-
-  // if you want to send feed back immediataly
-  // note you must have proper code in the java script to read this data stream
-  /*
-    if (some_process) {
-    server.send(200, "text/plain", "SUCCESS"); //Send web page
-    }
-    else {
-    server.send(200, "text/plain", "FAIL"); //Send web page
-    }
-  */
 }
 
-
 // code to send the main web page
-// PAGE_MAIN is a large char defined in SuperMon.h
 void SendWebsite() {
-
   Serial.println("sending web page");
-  // you may have to play with this value, big pages need more porcessing time, and hence
-  // a longer timeout that 200 ms
-  server.send(200, "text/html", PAGE_MAIN);
-
+  server.send(200, "text/html", PAGE_MAIN);   // PAGE_MAIN is a large char defined in SuperMon.h
 }
 
-// code to send the main web page
-// I avoid string data types at all cost hence all the char mainipulation code
+// xxx
 void SendXML() {
-
   // Serial.println("sending xml");
-
   strcpy(XML, "<?xml version = '1.0'?>\n<Data>\n");
-
   sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
   strcat(XML, buf);
   sprintf(buf, "<IP1>%d</IP1>\n", Actual_IP[1]);
@@ -167,18 +104,16 @@ void SendXML() {
   strcat(XML, buf);
   sprintf(buf, "<IP3>%d</IP3>\n", Actual_IP[3]);
   strcat(XML, buf);
-
-  sprintf(buf, "<SSID>%s</SSID>\n", SSID_forXML); //
+  sprintf(buf, "<SSID>%s</SSID>\n", SSID_forXML); 
   strcat(XML, buf);
-
   sprintf(buf, "<RSSI>%d</RSSI>\n", rssi);
   strcat(XML, buf);
 
-  // send Volts0
+  // send V
   sprintf(buf, "<V0>%d.%d</V0>\n", (int) (VoltsA0), abs((int) (VoltsA0 * 10)  - ((int) (VoltsA0) * 10)));
   strcat(XML, buf);
 
-  // send bits1
+  // send b
   sprintf(buf, "<B1>%d</B1>\n", BitsA1);
   strcat(XML, buf);
   // send Volts1
@@ -199,18 +134,11 @@ void SendXML() {
   else {
     strcat(XML, "<SWITCH>0</SWITCH>\n");
   }
-
   strcat(XML, "</Data>\n");
-  // wanna see what the XML code looks like?
-  // actually print it to the serial monitor and use some text editor to get the size
-  // then pad and adjust char XML[2048]; above
-  Serial.println(XML);
+  Serial.println(XML);   //print the XML code to the serial monitor 
+  // Adjustment: use some text editor to get the size then pad and adjust char XML[2048]; above
 
-  // you may have to play with this value, big pages need more porcessing time, and hence
-  // a longer timeout that 200 ms
   server.send(200, "text/xml", XML);
-
-
 }
 
 // I think I got this code from the wifi example
@@ -235,11 +163,9 @@ void printWifiStatus() {
   Serial.println(ip);
 }
 
-
-//functions
+// Start wifi connection and initialize webserver
 int APorWIFI (int state) {
   // if you have this #define USE_INTRANET,  you will connect to your home intranet, again makes debugging easier
-  
   if (state == 1){
     Serial.println("starting server on WiFi");
     SSID_forXML = LOCAL_SSID; 
@@ -268,38 +194,35 @@ int APorWIFI (int state) {
   }
   
   printWifiStatus();
-  // these calls will handle data coming back from your web page
-  // this one is a page request, upon ESP getting / string the web page will be sent
-  server.on("/", SendWebsite);
+                                  // this one is a page request, upon ESP getting / string the web page will be sent
+  server.on("/", SendWebsite);   // these calls will handle data coming back from your web page 
+  server.on("/xml", SendXML);     // upon esp getting /XML string, ESP will build and send the XML, this is how we refresh
+                                  // just parts of the web page
 
-  // upon esp getting /XML string, ESP will build and send the XML, this is how we refresh
-  // just parts of the web page
-  server.on("/xml", SendXML);
-
-  // upon ESP getting /UPDATE_SLIDER string, ESP will execute the UpdateSlider function
-  // same notion for the following .on calls
-  // add as many as you need to process incoming strings from your web page
-  // as you can imagine you will need to code some javascript in your web page to send such strings
-  // this process will be documented in the SuperMon.h web page code
+                                  // upon ESP getting /UPDATE_SLIDER string, ESP will execute the UpdateSlider function
+                                  // same notion for the following .on calls
+                                  // add as many as you need to process incoming strings from your web page
+                                  // as you can imagine you will need to code some javascript in your web page to send such strings
+                                  // this process will be documented in the SuperMon.h web page code
   server.on("/UPDATE_SLIDER", UpdateSlider);
   server.on("/BUTTON_0", ProcessButton_0);
   server.on("/BUTTON_1", ProcessButton_1);
-  //server.on("/IP", updateIP);
+  //server.on("/IP", updateIP);   // not necessary for this type I guess
 
-  // finally begin the server
-  server.begin();
+  server.begin();                           // finally begin the server
   return state;
 }
 
-
- void getRSSI(){
-    if ((millis() - SensorUpdate) >= 50) {
+// Get signal strength
+ void getRSSI(){                           
+    if ((millis() - SensorUpdate) >= 50) 
+    {
     SensorUpdate = millis();
     rssi = WiFi.RSSI();   //Læser signalstyrke, som sendes til webserver
-  }
+    }
  }
 
+// Keeps webserver alive
  void HandleClient(){
   server.handleClient();
  }
-
