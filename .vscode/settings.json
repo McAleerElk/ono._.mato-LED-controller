@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "system_error": "cpp",
+        "*.tcc": "cpp",
+        "algorithm": "cpp"
+    },
+    "liveServer.settings.port": 5501
+}

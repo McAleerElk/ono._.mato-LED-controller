@@ -9,12 +9,14 @@
 #include <sd_card.h>
 
 /*********** Network credentials ***********/
-#define LOCAL_SSID "TP-Link_44FD"
-#define LOCAL_PASS "88713748"
+//#define LOCAL_SSID "TP-Link_44FD"
+//#define LOCAL_PASS "88713748"
 //#define LOCAL_SSID "Apple Network da6ff7"
 //#define LOCAL_PASS "jeanie18"
-//#define LOCAL_SSID "McA"
-//#define LOCAL_PASS "kodeneret"
+//#define LOCAL_SSID "RebellaWifi"
+//#define LOCAL_PASS "getyourownwifi"
+#define LOCAL_SSID "McA"
+#define LOCAL_PASS "kodeneret"
 
 /*********** soft AP credentials ***********/
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
@@ -24,6 +26,9 @@
 #define PIN_LED 33     
 
 /*********** WebServer Variables ***********/
+int MODE = 0;  // 0 = off, 1 = artnet, 2 = DMX
+               // 3 = Standalone, 4 = playback, 5 = recording
+
 int BitsA1 = 0;
 float VoltsA0 = 0, VoltsA1 = 0;
 int FanSpeed = 0;
@@ -47,12 +52,11 @@ char buf[32];                 // buffer holder for char operations
 IPAddress Actual_IP;                    // variable for the IP reported when you connect to your homes intranet (during debug mode)
 IPAddress PageIP(192, 168, 1, 1);       // definitions of your desired intranet created by the ESP32
 IPAddress gateway(192, 168, 1, 1);
-IPAddress subnet(255, 255, 255, 0);
-IPAddress ip; 
-WebServer server(80);  // gotta create a server
+IPAddress subnet(255, 255, 255, 0);     // how many available IP's
+IPAddress ip;                           // used for serial prints
+WebServer server(80);                   // gotta create a server
 
 /************ Functions ************/
-
 
 void pinInit() //initialize Built-in LED
 {
@@ -86,14 +90,60 @@ void ProcessButtonLED() // LED Button press (activated via Webserver)
     {server.send(200, "text/plain", "0");} //Send web page
 }
 
+void ModeFunction() //(activated via .on call)
+{
+ String modestr = server.arg("state"); //look for variable state 
+ MODE = modestr.toInt(); // String to interger
+  Serial.println("Mode = ");
+  Serial.println(MODE);
+  server.send(200, "text/plain", modestr); //Send web page  // now send it back
+}
 
+/*
+void BtnState1()  // Artnet Button (activated via Webserver)
+{
+  Serial.println("Mode 1");
+  mode = 1;
+  server.send(200, "text/plain", ""); //Send web page
+}
+
+void BtnState2()  // Artnet Button (activated via Webserver)
+{
+  Serial.println("Mode 32");
+  mode = 2;
+  server.send(200, "text/plain", ""); //Send web page
+}
+
+void BtnState3()  // Artnet Button (activated via Webserver)
+{
+  Serial.println("Mode 3");
+  mode = 3;
+  server.send(200, "text/plain", ""); //Send web page
+}
+
+void BtnState4()  // Artnet Button (activated via Webserver)
+{
+  Serial.println("Mode 4");
+  mode = 4;
+  server.send(200, "text/plain", ""); //Send web page
+}
+
+void BtnState5()  // Artnet Button (activated via Webserver)
+{
+  Serial.println("Mode 5");
+  mode = 5;
+  server.send(200, "text/plain", ""); //Send web page
+}
+*/
+
+/*
 void ProcessButtonArtnet()  // Artnet Button (activated via Webserver)
 {
   Serial.println("ButtonArtnet press");
   ButtonArtnet = !ButtonArtnet;
   server.send(200, "text/plain", ""); //Send web page
 }
-
+*/
 // code to send the main web page
 void SendWebsite() 
 {
@@ -234,8 +284,8 @@ int APorWIFI (int state)
   server.on("/xml", SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
   server.on("/UPDATE_SLIDER", UpdateSlider);    // execute the .on call which triggers a function
   server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
-  server.on("/BUTTON_1", ProcessButtonArtnet);
-
+  server.on("/led_set", ModeFunction);           //indian
+  
   //Start server
   server.begin();                           // finally begin the server
   return state;

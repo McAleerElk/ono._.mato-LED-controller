@@ -94,6 +94,17 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       border-radius: 5px;
       display:inline;
     }
+
+    .button {
+      background-color: #4CAF50; /* Green */
+      border: none;
+      color: white;
+      padding: 15px 32px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+    }
     .navbar {
       width: 100%;
       height: 50px;
@@ -258,17 +269,23 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       </tr>
       </table>
 
-
     </div>
     <br>
     <div class="category">Controls</div>
-    
     <button type="button" class = "btn" id = "btn0" onclick="ButtonPress0()">Toggle</button>
     <div class="bodytext">LED </div>
     </div>
     <br>
-    <button type="button" class = "btn" id = "btn1" onclick="ButtonPress1()">Toggle</button>
-    <div class="bodytext">Switch</div>
+       <br>
+    <div class="bodytext">MODE: <span id="displaymode"></span></div>
+    <br>
+    <div>
+      <button class="btn" onclick="send(0)">OFF        </button>
+      <button class="btn" onclick="send(1)">Artnet     </button>
+      <button class="btn" onclick="send(2)">DMX        </button>
+      <button class="btn" onclick="send(3)">Standalone </button>
+      <button class="btn" onclick="send(4)">Playback   </button>
+      <button class="btn" onclick="send(5)">Recording    </button>
     </div>
     <br>
     <br>
@@ -307,39 +324,52 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       // we don't need this
       // remember that if you want immediate processing feedbac you must send it
       // in the ESP handling function and here
-      /*
+      
       xhttp.onreadystatechange = function() {
         if (this.readyState == 4 && this.status == 200) {
           message = this.responseText;
           // update some HTML data
         }
       }
-      */
-       
       xhttp.open("PUT", "BUTTON_0", false);
       xhttp.send();
     }
     // function to handle button press from HTML code above
     // and send a processing string back to server
     // this processing string is use in the .on method
-    function ButtonPress1() {
+    
+    function ButtonMode(mode) {
       var xhttp = new XMLHttpRequest(); 
-      /*
       xhttp.onreadystatechange = function() {
         if (this.readyState == 4 && this.status == 200) {
-          document.getElementById("button1").innerHTML = this.responseText;
-        }
-      }
-      */
-      xhttp.open("PUT", "BUTTON_1", false);
+            document.getElementById("displaymode").innerHTML = this.responseText;
+          }
+        };
+      xhttp.open("GET", "BUTTON_MODE?MODE"+mode, true);
+      xhttp.send(); 
+    }
+
+    function send(led_sts) 
+    {
+      var xhttp = new XMLHttpRequest();
+      xhttp.onreadystatechange = function() {
+        if (this.readyState == 4 && this.status == 200) {
+            document.getElementById("displaymode").innerHTML = this.responseText;
+          }
+        };
+      xhttp.open("GET", "led_set?state="+led_sts, true);
+      xhttp.send();
+}
+
+      function ButtonMode1() {
+      var xhttp = new XMLHttpRequest();
+
+      xhttp.open("PUT", "BUTTON_MODE?MODE"+mode, true);
       xhttp.send(); 
     }
     
     function UpdateSlider(value) {
       var xhttp = new XMLHttpRequest();
-      // this time i want immediate feedback to the fan speed
-      // yea yea yea i realize i'm computing fan speed but the point
-      // is how to give immediate feedback
       xhttp.onreadystatechange = function() {
         if (this.readyState == 4 && this.status == 200) {
           // update the web based on reply from  ESP
@@ -463,8 +493,6 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
         // a longer timeout
         setTimeout("process()",100);
     }
-  
-  
   </script>
 </html>
 )=====";

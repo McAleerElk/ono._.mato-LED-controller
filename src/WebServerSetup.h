@@ -8,6 +8,8 @@ void Art();
 /*********** WebServer Variables ***********/
 extern bool ButtonArtnet;
 extern bool ButtonLED;
+extern int MODE;
+
 
 //void ArtnetSetup();
 

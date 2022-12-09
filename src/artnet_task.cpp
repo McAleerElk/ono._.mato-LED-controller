@@ -7,7 +7,6 @@
 #include <artnet_task.h>
 #include <WebServerSetup.h> 
 
-
 // Artnet
 ArtnetWifi artnet;
 
@@ -30,13 +29,7 @@ void artnet_setup(void)
   Serial.println("INSIDE art_net Setup");
   //Artnet setup
   artnet.begin();
-  Serial.println("HELLO");
-  Serial.println("HELLO");
-  Serial.println("HELLO");
-  Serial.println("HELLO");
-  delay(2000);
-
-
+  //delay(2000);
 
   //FastLED.addLeds<WS2812, DATA_PIN, GRB>(leds, numLeds);   
   FastLED.addLeds<WS2811, 5, GRB>((CRGB*)leds, ledsPerStrip);
@@ -45,10 +38,6 @@ void artnet_setup(void)
   FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, ledsPerStrip*3, ledsPerStrip);
 
   JustTheTest();  // Blink all LED's blue during setup as means of debugging
-
-
-
-
 
   // onDmxFrame will execute every time a packet is received by the ESP32
   artnet.setArtDmxCallback(onDmxFrame);
