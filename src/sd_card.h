@@ -1,1 +1,1 @@
-void setupSD_MMC();
+void setup_SD_MMC();

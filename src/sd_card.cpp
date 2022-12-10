@@ -9,7 +9,7 @@
 
 bool sd_card_present=false;
 
-void setupSD_MMC(){
+void setup_SD_MMC(){
     
     //Initializing SD-card for potential operations (also currently as a mean to try out this git thing thing)
     if(!SD_MMC.begin()){

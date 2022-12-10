@@ -10,25 +10,25 @@
 #include <artnet_task.h>
 #include <sd_card.h>
 
-int ServerState = 0;  // 0 = access point //1 = wifi
+int ServerState = 1;  // 0 = softAP //1 = wifi //2 = off
 int modeState = 0; 
 
 //Timers
-int STATEupdate = 0; 
+int MODEdebug = 0;  // run through state machine once a second to print 
 
 /*********** Function declaration ***********/
 void stateMachine();
 
 void setup() {
-  // standard stuff here
   Serial.begin(115200);
-  //JustTheTest();
-  setupSD_MMC();
-  pinInit();  
-  //disableCore0WDT();
-  APorWIFI(ServerState);  //Serverstate:   0 = AP, 1 = WiFi
+
+  setup_SD_MMC();
+  setup_pins();  
+  //disableCore0WDT(); //related to artnet
+  setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
   artnet_setup();
   Serial.println("Finished art_net Setup");
+  JustTheTest();
 }
 
 
@@ -36,9 +36,9 @@ void loop() {
   getRSSI();          //Get signal strength value
   HandleClient();     // keeps webserver alive
 
-    if ((millis() - STATEupdate) >= 1000) 
+    if ((millis() - MODEdebug) >= 1000) 
     {
-    STATEupdate = millis();
+    MODEdebug = millis();
     stateMachine(); 
     }
 }

@@ -1,7 +1,7 @@
 //Webserver
 #include <WiFi.h>       // standard library
 #include <WebServer.h>  // standard library
-#include "SuperMon.h"   // .h file that stores html page code
+#include "HTML_CSS_JS.h"   // .h file that stores html page code
 
 //Header files
 #include <WebServerSetup.h>
@@ -15,8 +15,11 @@
 //#define LOCAL_PASS "jeanie18"
 //#define LOCAL_SSID "RebellaWifi"
 //#define LOCAL_PASS "getyourownwifi"
-#define LOCAL_SSID "McA"
-#define LOCAL_PASS "kodeneret"
+//#define LOCAL_SSID "McA"
+//#define LOCAL_PASS "kodeneret"
+
+#define LOCAL_SSID "Fibernet-60630060"
+#define LOCAL_PASS "617dL3kW"
 
 /*********** soft AP credentials ***********/
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
@@ -57,8 +60,7 @@ IPAddress ip;                           // used for serial prints
 WebServer server(80);                   // gotta create a server
 
 /************ Functions ************/
-
-void pinInit() //initialize Built-in LED
+void setup_pins() //initialize Built-in LED
 {
   pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
   digitalWrite(PIN_LED, ButtonLED);
@@ -77,7 +79,6 @@ void UpdateSlider() // Slider
   sprintf(buf, buf);
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
-
 
 void ProcessButtonLED() // LED Button press (activated via Webserver)
 {
@@ -246,7 +247,7 @@ void printWifiStatus() {
 
 
 // Start wifi connection, initialize webserver and create .on page requests
-int APorWIFI (int state) 
+int setup_wireless (int state) 
 {
  if (state == 1)  // Connect to wifi
   {
