@@ -8,7 +8,7 @@
 #include <WebServerSetup.h> 
 
 // Artnet
-ArtnetWifi artnet;
+//ArtnetWifi artnet;
 
 // LED Strip
 const int numLeds = 64*4; // Change if your setup has more or less LED's

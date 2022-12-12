@@ -1,13 +1,11 @@
 //Libs
-#include <WiFi.h>       // standard library
 #include <WebServer.h>  // standard library
-#include <ArtnetWifi.h>
-#include <WiFiUdp.h>
+//#include <ArtnetWifi.h>
 #include <FastLED.h>
 
 //Header files
 #include <WebServerSetup.h>
-#include <artnet_task.h>
+//#include <artnet_task.h>
 #include <sd_card.h>
 
 int ServerState = 2;  // 0 = softAP //1 = wifi //Etherne = off
@@ -36,11 +34,7 @@ void loop() {
 
   HandleClient();     // keeps webserver alive
   
-    if ((millis() - MODEdebug) >= 1000) 
-    {
-    MODEdebug = millis();
-    stateMachine(); 
-    }
+  stateMachine(); 
 }
 
 
@@ -48,33 +42,41 @@ void stateMachine(){
 switch (MODE) {
     case 0:
       {
-        Serial.println("CASE 0"); //Off
+        //Serial.println("CASE 0"); //Off
         break;
       }
     case 1:
       {
-        Serial.println("CASE 1"); //Art
+        //Serial.println("CASE 1"); //Art
+        Artnetloop();
+        FastLED.show();
         break;
       }
     case 2:
       {
-        Serial.println("CASE 2"); //DMX
+        //Serial.println("CASE 2"); //DMX
         break;
       }
    case 3:
       {
-        Serial.println("CASE 3"); //Standalone 
+        //Serial.println("CASE 3"); //Standalone 
         break;
       }  
    case 4:
       {
-        Serial.println("CASE 4"); //Playback
+        //Serial.println("CASE 4"); //Playback
         break;
       } 
    case 5:
       {
-        Serial.println("CASE 5"); //Record
+        //Serial.println("CASE 5"); //Record
         break;
       }  
     } 
+
+    if ((millis() - MODEdebug) >= 1000) 
+    {
+      MODEdebug = millis();
+      Serial.print("CASE: "+ MODE);
+    }
   }

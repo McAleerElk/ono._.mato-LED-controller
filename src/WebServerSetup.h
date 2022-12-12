@@ -4,10 +4,9 @@ void setup_pins();
 void getRSSI();
 void HandleClient();
 void Art();
-
+void Artnetloop();
 /*********** WebServer Variables ***********/
 extern bool ButtonArtnet;
 extern bool ButtonLED;
 extern int MODE;
-
 
