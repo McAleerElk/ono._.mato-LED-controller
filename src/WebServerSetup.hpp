@@ -9,17 +9,24 @@
 //Header files
 //#include <artnet_task.h>
 #include <sd_card.h>
+#define PIN_LED 33  
+
+/*********** Pin definition ***********/
 
 /*********** Network credentials ***********/
 
 
 //The following has to be adapted to your specifications
-extern bool ButtonArtnet;
-extern bool ButtonLED;
-extern int MODE;
+
 
 class WebServerSetup {         // The class
   public:             // Access specifier
+   
+    static bool ButtonArtnet;
+    static bool ButtonLED;
+    static int MODE;
+    static bool eth_connected;
+      
    /* static uint8_t * a(void);
     static void b(void);
     static void c(void);*/
@@ -27,6 +34,7 @@ class WebServerSetup {         // The class
     static void setup_pins();
     static void getRSSI();
     static void HandleClient();
+    static void ProcessButtonLED();
     //static void UpdateSlider();
 };
 

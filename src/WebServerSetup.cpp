@@ -1,36 +1,18 @@
 
 #include "pixel.hpp"
 #include <WebServerSetup.hpp>
-//#define USE_COFI
-
-//Header files
-
-//#include <artnet_task.h>
 #include <sd_card.h>
 
 /*********** Network credentials ***********/
 #define LOCAL_SSID "TP-Link_44FD"
 #define LOCAL_PASS "88713748"
-//#define LOCAL_SSID "Apple Network da6ff7"
-//#define LOCAL_PASS "jeanie18"
-//#define LOCAL_SSID "RebellaWifi"
-//#define LOCAL_PASS "getyourownwifi"
-//#define LOCAL_SSID "McA"
-//#define LOCAL_PASS "kodeneret"
-//#define LOCAL_SSID "Fibernet-60630060"
-//#define LOCAL_PASS "617dL3kW" 
-
-
-/*********** Pin definition ***********/
-#define PIN_LED 33  
-
-#define ETH_CLK_MODE    ETH_CLOCK_GPIO17_OUT
-#define ETH_PHY_POWER   5
-
 /*********** WebServer Variables ***********/
-bool eth_connected = false;
-int MODE = 0;  // 0 = off, 1 = artnet, 2 = DMX
+//bool eth_connected = false;
+//int MODE = 0;  // 0 = off, 1 = artnet, 2 = DMX
                // 3 = Standalone, 4 = playback, 5 = recording
+
+int WebServerSetup::MODE=0;
+bool WebServerSetup::eth_connected=false;
 
 int BitsA1 = 0; 
 float VoltsA0 = 0, VoltsA1 = 0;
@@ -38,7 +20,7 @@ int FanSpeed = 0;
 signed int rssi;     //signal intensity variable
 
 /*********** WebServer Button Variables ***********/
-bool ButtonLED = false;         // Formerly: LED0
+bool WebServerSetup::ButtonLED = false;         // Formerly: LED0
 bool ButtonArtnet;              // Formerly: ArtnetWifiBool
 
 int FanRPM = 0;  
@@ -76,7 +58,7 @@ WebServer server(80);                   // gotta create a server
 void WebServerSetup::setup_pins() //initialize Built-in LED
 {
   pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
-  digitalWrite(PIN_LED, ButtonLED);
+  digitalWrite(PIN_LED, WebServerSetup::ButtonLED);
 }
 
 void UpdateSlider() // Slider 
@@ -93,12 +75,12 @@ void UpdateSlider() // Slider
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
 
-void ProcessButtonLED() // LED Button press (activated via Webserver)
+void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webserver)
 {
   Serial.println("ButtonLED press");
-  ButtonLED = !ButtonLED;
-  digitalWrite(PIN_LED, ButtonLED); 
-    if (ButtonLED) 
+  WebServerSetup::ButtonLED = !WebServerSetup::ButtonLED;
+  digitalWrite(PIN_LED, WebServerSetup::ButtonLED); 
+    if (WebServerSetup::ButtonLED) 
     {server.send(200, "text/plain", "1");} //Send web page
     else 
     {server.send(200, "text/plain", "0");} //Send web page
@@ -107,9 +89,9 @@ void ProcessButtonLED() // LED Button press (activated via Webserver)
 void ModeFunction() //(activated via .on call)
 {
  String modestr = server.arg("state"); //look for variable state 
- MODE = modestr.toInt(); // String to interger
+ WebServerSetup::MODE = modestr.toInt(); // String to interger
   Serial.println("Mode = ");
-  Serial.println(MODE);
+  Serial.println(WebServerSetup::MODE);
   server.send(200, "text/plain", modestr); //Send web page  // now send it back
 }
 
@@ -154,7 +136,7 @@ void SendXML()
 
   /************ BUTTONS ************/
   // show ButtonLED status
-  if (ButtonLED) 
+  if (WebServerSetup::ButtonLED) 
   {strcat(XML, "<LED>1</LED>\n");}
   else 
   {strcat(XML, "<LED>0</LED>\n");}
@@ -210,15 +192,15 @@ void WiFiEvent(WiFiEvent_t event)
       Serial.print(ETH.linkSpeed());
       
       Serial.println("Mbps");
-      eth_connected = true;
+      WebServerSetup::eth_connected = true;
       break;
     case ARDUINO_EVENT_ETH_DISCONNECTED:
       Serial.println("ETH Disconnected");
-      eth_connected = false;
+      WebServerSetup::eth_connected = false;
       break;
     case ARDUINO_EVENT_ETH_STOP:
       Serial.println("ETH Stopped");
-      eth_connected = false;
+      WebServerSetup::eth_connected = false;
       break;
     default:
       break;
@@ -232,18 +214,18 @@ int WebServerSetup::setup_wireless (int state)
   ETH.begin();
   delay(2000);
 
-  #ifdef USE_COFIG
+  /*
   if (!ETH.config(loacal_ip, gateway, subnet)) {
     Serial.println("STA Failed to configure");
-  }
-  #endif USE_COFIG
+  }*/
+
 
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
   }
 
-  while (eth_connected == false){
-    delay(1000);
+  while (WebServerSetup::eth_connected == false){
+    delay(1000);  //XX This here will fuck the entire system  && especially webserver!!!!
   }
 
   state = 2;

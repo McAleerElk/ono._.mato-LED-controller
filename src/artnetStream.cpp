@@ -1,13 +1,11 @@
 #include "artnetStream.hpp"
 #include "pixel.hpp"
+#include "WebServerSetup.hpp"
 //#include "WebServerSetup.hpp"
 
 #define ARTNET_DEBUG
 //#define USE_CONFIG
 
-
-//#include <ETH.h>
-//#include <WebServer.h>
 #include <ESPmDNS.h>
 #include <ArtnetESP32.h>
 
@@ -35,4 +33,10 @@ void ArtnetStream::setup() {
   artnet.setLedsBuffer(leds); //set the buffer to put the frame once a frame has been received
 
   artnet.begin(NUM_LEDS,UNIVERSE_SIZE); //configure artnet
+}
+
+void ArtnetStream::loop() {
+    if (WebServerSetup::eth_connected == true){
+      artnet.readFrame(); //ask to read a full frame
+    }
 }

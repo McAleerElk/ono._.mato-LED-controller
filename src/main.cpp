@@ -1,3 +1,9 @@
+
+//#include <Arduino.h>
+
+#define ETH_CLK_MODE    ETH_CLOCK_GPIO17_OUT
+#define ETH_PHY_POWER   5
+
 #include "pixel.hpp"
 #include "artnetStream.hpp"
 #include "WebServerSetup.hpp"
@@ -20,15 +26,13 @@ void stateMachine();
 
 void setup() {
   Serial.begin(115200);
+  delay(500);
+  WebServerSetup::setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
   setup_SD_MMC();
   WebServerSetup::setup_pins();  
-
   Pixel::setup();
-
+  ArtnetStream::setup();
   //disableCore0WDT(); //related to artnet
-  WebServerSetup::setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
-  delay(1000);
-  Serial.print("Skipping art-net");
 }
 
 void loop() {
@@ -37,7 +41,7 @@ void loop() {
 }
 
 void stateMachine(){
-switch (MODE) {
+switch (WebServerSetup::MODE) {
     case 0:
       {
         //Serial.println("CASE 0"); //Off
@@ -46,6 +50,7 @@ switch (MODE) {
     case 1:
       {
         //Serial.println("CASE 1"); //Art
+        ArtnetStream::loop();
         break;
       }
     case 2:
@@ -73,6 +78,6 @@ switch (MODE) {
     if ((millis() - MODEdebug) >= 1000) 
     {
       MODEdebug = millis();
-      Serial.print("CASE: "+ MODE);
+      Serial.print("CASE: "+ WebServerSetup::MODE);
     }
   }
