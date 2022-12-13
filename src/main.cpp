@@ -1,11 +1,12 @@
+#include "pixel.hpp"
+#include "artnetStream.hpp"
+#include "WebServerSetup.hpp"
+
 //Libs
 #include <WebServer.h>  // standard library
-//#include <ArtnetWifi.h>
-#include <FastLED.h>
+//#include <FastLED.h>
 
 //Header files
-#include <WebServerSetup.h>
-//#include <artnet_task.h>
 #include <sd_card.h>
 
 int ServerState = 2;  // 0 = softAP //1 = wifi //Etherne = off
@@ -20,23 +21,20 @@ void stateMachine();
 void setup() {
   Serial.begin(115200);
   setup_SD_MMC();
-  setup_pins();  
-  //disableCore0WDT(); //related to artnet
-  setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
-  Serial.print("Skipping art-net");
-  //artnet_setup();
-  //Serial.println("Finished art_net Setup");
-  //JustTheTest();
-}
+  WebServerSetup::setup_pins();  
 
+  Pixel::setup();
+
+  //disableCore0WDT(); //related to artnet
+  WebServerSetup::setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
+  delay(1000);
+  Serial.print("Skipping art-net");
+}
 
 void loop() {
-
-  HandleClient();     // keeps webserver alive
-  
+  WebServerSetup::HandleClient();     // keeps webserver alive
   stateMachine(); 
 }
-
 
 void stateMachine(){
 switch (MODE) {
@@ -48,8 +46,6 @@ switch (MODE) {
     case 1:
       {
         //Serial.println("CASE 1"); //Art
-        Artnetloop();
-        FastLED.show();
         break;
       }
     case 2:

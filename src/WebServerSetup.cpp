@@ -1,13 +1,10 @@
 
-//#define USE_COFIG
-
-#include <ETH.h>
-#include <ESPmDNS.h>
-#include <WebServer.h>  // standard library
-#include "HTML_CSS_JS.h"   // .h file that stores html page code
+#include "pixel.hpp"
+#include <WebServerSetup.hpp>
+//#define USE_COFI
 
 //Header files
-#include <WebServerSetup.h>
+
 //#include <artnet_task.h>
 #include <sd_card.h>
 
@@ -21,10 +18,14 @@
 //#define LOCAL_SSID "McA"
 //#define LOCAL_PASS "kodeneret"
 //#define LOCAL_SSID "Fibernet-60630060"
-//#define LOCAL_PASS "617dL3kW"
+//#define LOCAL_PASS "617dL3kW" 
+
 
 /*********** Pin definition ***********/
-#define PIN_LED 33     
+#define PIN_LED 33  
+
+#define ETH_CLK_MODE    ETH_CLOCK_GPIO17_OUT
+#define ETH_PHY_POWER   5
 
 /*********** WebServer Variables ***********/
 bool eth_connected = false;
@@ -68,43 +69,11 @@ WebServer server(80);                   // gotta create a server
 
 
 /************ From artnetStream *********  ********************  **********************  ***********************/
-#include <ArtnetESP32.h>
-#include "artnetStream.hpp"
-#include "pixel.hpp"
-#define ETH_CLK_MODE    ETH_CLOCK_GPIO17_OUT
-#define ETH_PHY_POWER   5
-#define ARTNET_DEBUG
-#define UNIVERSE_SIZE 170 //my setup is 170 leds per universe no matter if the last universe is not full.
-ArtnetESP32 artnet;
-
-void ArtnetStream::displayfunction()
-{
-  if (artnet.frameslues%100==0)
-   Serial.printf("nb frames read: %d  nb of incomplete frames:%d lost:%.2f %%\n",artnet.frameslues,artnet.lostframes,(float)(artnet.lostframes*100)/artnet.frameslues);
-   //here the buffer is the led array hence a simple FastLED.show() is enough to display the array
-   Pixel::display();
-}
-
-
-void ArtnetStream::setup() {
-  artnet.setFrameCallback(&displayfunction); //set the function that will be called back a frame has been received
-  
-  uint8_t* leds = Pixel::getHandle();
-  artnet.setLedsBuffer(leds); //set the buffer to put the frame once a frame has been received
-
-  artnet.begin(NUM_LEDS,UNIVERSE_SIZE); //configure artnet
-}
-
-void Artnetloop() {
-    if (eth_connected == true){
-      artnet.readFrame(); //ask to read a full frame
-    }
-}
 
 /************  ********************  ********************  ********************  ********************  ************/
 
 /************ Functions ************/
-void setup_pins() //initialize Built-in LED
+void WebServerSetup::setup_pins() //initialize Built-in LED
 {
   pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
   digitalWrite(PIN_LED, ButtonLED);
@@ -203,7 +172,7 @@ void SendXML()
 }
 
 // Get signal strength
- void getRSSI(){                           
+ void WebServerSetup::getRSSI(){                           
     if ((millis() - RSSIUpdate) >= 50) 
     {
     RSSIUpdate = millis();
@@ -212,7 +181,7 @@ void SendXML()
  }
 
 // Keeps webserver alive
- void HandleClient(){
+ void WebServerSetup::HandleClient(){
   server.handleClient();
  }
 
@@ -257,7 +226,7 @@ void WiFiEvent(WiFiEvent_t event)
 }
 
 // Start wifi connection, initialize webserver and create .on page requests
-int setup_wireless (int state) 
+int WebServerSetup::setup_wireless (int state) 
 {
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
@@ -284,8 +253,6 @@ int setup_wireless (int state)
   server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
   server.on("/led_set", ModeFunction);          //indian
   
-  //
-  ArtnetStream::setup();
 
   //Start server
   server.begin();                               // finally begin the server
