@@ -1,0 +1,238 @@
+
+#include "pixel.hpp"
+#include <WebServerSetup.hpp>
+#include <sd_card.hpp>
+
+/*********** Network credentials ***********/
+#define LOCAL_SSID "TP-Link_44FD"
+#define LOCAL_PASS "88713748"
+/*********** WebServer Variables ***********/
+//bool eth_connected = false;
+//int MODE = 0;  // 0 = off, 1 = artnet, 2 = DMX
+               // 3 = Standalone, 4 = playback, 5 = recording
+
+int WebServerSetup::MODE=0;
+bool WebServerSetup::eth_connected=false;
+
+int BitsA1 = 0; 
+float VoltsA0 = 0, VoltsA1 = 0;
+int FanSpeed = 0;
+signed int rssi;     //signal intensity variable
+
+/*********** WebServer Button Variables ***********/
+bool WebServerSetup::ButtonLED = false;         // Formerly: LED0
+bool ButtonArtnet;              // Formerly: ArtnetWifiBool
+
+int FanRPM = 0;  
+const char* SSIDname;           //SSID name sent to webserver
+String LinkSpeed = "";
+/*********** Timers ***********/
+uint32_t RSSIUpdate = 0;
+
+/************ Buffers ************/
+char XML[2048];               // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
+char buf[32];                 // buffer holder for char operations
+
+/************ IP Configs ************/
+IPAddress Actual_IP;                    // variable for the IP reported when you connect to your homes intranet (during debug mode)
+
+//WIfi
+IPAddress PageIP(192, 168, 1, 1);       // definitions of your desired intranet created by the ESP32
+IPAddress gateway(192, 168, 1, 1);
+IPAddress subnet(255, 255, 255, 0);     // how many available IP's
+
+//ETH
+//IPAddress loacal_ip(169, 254, 1, 110);
+//IPAddress subnet(255, 255, 0, 0);
+//IPAddress gateway(0,0,0,0);
+
+IPAddress ip;                           // used for serial prints
+WebServer server(80);                   // gotta create a server
+
+
+/************ From artnetStream *********  ********************  **********************  ***********************/
+
+/************  ********************  ********************  ********************  ********************  ************/
+
+/************ Functions ************/
+void WebServerSetup::setup_pins() //initialize Built-in LED
+{
+  pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
+  digitalWrite(PIN_LED, WebServerSetup::ButtonLED);
+}
+
+void UpdateSlider() // Slider 
+{
+  String t_state = server.arg("VALUE");
+  // conver the string sent from the web page to an int
+  FanSpeed = t_state.toInt();
+  Serial.print("UpdateSlider"); Serial.println(FanSpeed);
+  ledcWrite(0, FanSpeed);
+  FanRPM = map(FanSpeed, 0, 255, 0, 2400);
+  strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
+  sprintf(buf, "%d", FanRPM);           // %d is signed interger
+  sprintf(buf, buf);
+  server.send(200, "text/plain", buf); //Send web page  // now send it back
+}
+
+void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webserver)
+{
+  Serial.println("ButtonLED press");
+  WebServerSetup::ButtonLED = !WebServerSetup::ButtonLED;
+  digitalWrite(PIN_LED, WebServerSetup::ButtonLED); 
+    if (WebServerSetup::ButtonLED) 
+    {server.send(200, "text/plain", "1");} //Send web page
+    else 
+    {server.send(200, "text/plain", "0");} //Send web page
+}
+
+void ModeFunction() //(activated via .on call)
+{
+ String modestr = server.arg("state"); //look for variable state 
+ WebServerSetup::MODE = modestr.toInt(); // String to interger
+  Serial.println("Mode = ");
+  Serial.println(WebServerSetup::MODE);
+  server.send(200, "text/plain", modestr); //Send web page  // now send it back
+}
+
+// code to send the main web page
+void SendWebsite() 
+{
+  Serial.println("sending web page");
+  server.send(200, "text/html", PAGE_MAIN);   // PAGE_MAIN is a large char defined in SuperMon.h
+}
+
+/************ VALUES TO WebServer ************/
+void SendXML() 
+{
+  /************ Initialize XML ************/
+  strcpy(XML, "<?xml version = '1.0'?>\n<Data>\n");
+
+  /************ Append variables to XML ************/
+    
+  /************ Initialize XML ************/
+  
+  sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
+  strcat(XML, buf);
+  sprintf(buf, "<IP1>%d</IP1>\n", Actual_IP[1]);
+  strcat(XML, buf);
+  sprintf(buf, "<IP2>%d</IP2>\n", Actual_IP[2]);
+  strcat(XML, buf);
+  sprintf(buf, "<IP3>%d</IP3>\n", Actual_IP[3]);
+  strcat(XML, buf);
+  sprintf(buf, "<SPEED>%s</SPEED>\n", LinkSpeed); 
+  strcat(XML, buf);
+  sprintf(buf, "<RSSI>%d</RSSI>\n", rssi);
+  strcat(XML, buf);
+  sprintf(buf, "<V0>%d.%d</V0>\n", (int) (VoltsA0), abs((int) (VoltsA0 * 10)  - ((int) (VoltsA0) * 10)));
+  strcat(XML, buf);
+
+  // send b
+  sprintf(buf, "<B1>%d</B1>\n", BitsA1);
+  strcat(XML, buf);
+  // send Volts1
+  sprintf(buf, "<V1>%d.%d</V1>\n", (int) (VoltsA1), abs((int) (VoltsA1 * 10)  - ((int) (VoltsA1) * 10)));
+  strcat(XML, buf);
+
+  /************ BUTTONS ************/
+  // show ButtonLED status
+  if (WebServerSetup::ButtonLED) 
+  {strcat(XML, "<LED>1</LED>\n");}
+  else 
+  {strcat(XML, "<LED>0</LED>\n");}
+
+  // show ARTNET status
+  if (ButtonArtnet) 
+  {strcat(XML, "<SWITCH>1</SWITCH>\n");}
+  else 
+  {strcat(XML, "<SWITCH>0</SWITCH>\n");}
+
+    /************ Enclose XML & Send ************/
+  strcat(XML, "</Data>\n");
+  server.send(200, "text/xml", XML);
+  //Serial.println(XML);   //print the XML code to the serial monitor   // Adjustment: use some te  xt editor to get the size then pad and adjust char XML[2048]; above
+}
+
+// Get signal strength
+ void WebServerSetup::getRSSI(){                           
+    if ((millis() - RSSIUpdate) >= 50) 
+    {
+    RSSIUpdate = millis();
+    rssi = WiFi.RSSI();   //Læser signalstyrke, som sendes til webserver
+    }
+ }
+
+// Keeps webserver alive
+ void WebServerSetup::HandleClient(){
+  server.handleClient();
+ }
+
+
+void WiFiEvent(WiFiEvent_t event)
+{
+  switch (event) {
+    case ARDUINO_EVENT_ETH_START:
+      Serial.println("ETH Started");
+      //set eth hostname here
+      ETH.setHostname("esp32-ethernet");
+      break;
+    case ARDUINO_EVENT_ETH_CONNECTED:
+      Serial.println("ETH Connected");
+      break;
+    case ARDUINO_EVENT_ETH_GOT_IP:
+      Serial.print("ETH MAC: ");
+      Serial.print(ETH.macAddress());
+      Serial.print(", IPv4: ");
+      Serial.print(ETH.localIP());
+      Actual_IP = ETH.localIP();
+      if (ETH.fullDuplex()) {
+        Serial.print(", FULL_DUPLEX");
+      }
+      Serial.print(", ");
+      Serial.print(ETH.linkSpeed());
+      
+      Serial.println("Mbps");
+      WebServerSetup::eth_connected = true;
+      break;
+    case ARDUINO_EVENT_ETH_DISCONNECTED:
+      Serial.println("ETH Disconnected");
+      WebServerSetup::eth_connected = false;
+      break;
+    case ARDUINO_EVENT_ETH_STOP:
+      Serial.println("ETH Stopped");
+      WebServerSetup::eth_connected = false;
+      break;
+    default:
+      break;
+  }
+}
+
+// Start wifi connection, initialize webserver and create .on page requests
+int WebServerSetup::setup_wireless (int state) 
+{
+  WiFi.onEvent(WiFiEvent);
+  ETH.begin();
+  delay(2000);
+  /*
+  if (!ETH.config(loacal_ip, gateway, subnet)) {
+    Serial.println("STA Failed to configure");
+  }*/
+  if (MDNS.begin("esp32")) {
+    Serial.println("MDNS responder started");
+  }
+  while (WebServerSetup::eth_connected == false){
+    delay(1000);  //XX This here will fuck the entire system  && especially webserver!!!!
+  }
+  state = 2;
+  server.on("/", SendWebsite);
+  server.on("/xml", SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
+  server.on("/UPDATE_SLIDER", UpdateSlider);    // execute the .on call which triggers a function
+  server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
+  server.on("/led_set", ModeFunction);          //indian
+  
+
+  //Start server
+  server.begin();                               // finally begin the server
+
+  return state;
+}

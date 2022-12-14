@@ -13,10 +13,19 @@ void Pixel::setup(void){
     FastLED.addLeds<WS2811, 4, GRB>((CRGB*)leds, LED_WIDTH);
     FastLED.addLeds<WS2811, 12, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);
     FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);
-    FastLED.addLeds<WS2811, 32, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
-    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
+    FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
+    FastLED.addLeds<WS2811, 32, GRB>((CRGB*)leds, LED_WIDTH*4, LED_WIDTH);
+    FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
 }
 
 void Pixel::display(void){
     FastLED.show();
+}
+
+void Pixel::blackout()
+{
+    FastLED.clear();
+    fill_solid(leds, NUM_LEDS, CRGB::Black);
+    FastLED.show();
+    FastLED.clear();
 }

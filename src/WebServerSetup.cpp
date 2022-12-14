@@ -1,7 +1,9 @@
 
 #include "pixel.hpp"
 #include <WebServerSetup.hpp>
-#include <sd_card.h>
+#include "artnetStream.hpp"
+#include <sd_card.hpp>
+#include <ArtnetESP32.h>
 
 /*********** Network credentials ***********/
 #define LOCAL_SSID "TP-Link_44FD"
@@ -36,15 +38,8 @@ char buf[32];                 // buffer holder for char operations
 /************ IP Configs ************/
 IPAddress Actual_IP;                    // variable for the IP reported when you connect to your homes intranet (during debug mode)
 
-//WIfi
-IPAddress PageIP(192, 168, 1, 1);       // definitions of your desired intranet created by the ESP32
-IPAddress gateway(192, 168, 1, 1);
-IPAddress subnet(255, 255, 255, 0);     // how many available IP's
-
-//ETH
-//IPAddress loacal_ip(169, 254, 1, 110);
-//IPAddress subnet(255, 255, 0, 0);
-//IPAddress gateway(0,0,0,0);
+/************ Function declarations ************/
+int ButtonEndRecording(int flag);
 
 IPAddress ip;                           // used for serial prints
 WebServer server(80);                   // gotta create a server
@@ -92,8 +87,60 @@ void ModeFunction() //(activated via .on call)
  WebServerSetup::MODE = modestr.toInt(); // String to interger
   Serial.println("Mode = ");
   Serial.println(WebServerSetup::MODE);
+
+switch (WebServerSetup::MODE) {
+    case 0:
+      {
+         // set buffer to null before calling blackout... in order to 
+        Pixel::blackout();
+        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        break;
+      }
+    case 1:
+      {
+        //Art
+        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        break;
+      }
+    case 2:
+      {
+        //DMX
+        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        break;
+      }
+   case 3:
+      {
+        //Standalone 
+        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        break;
+      }  
+   case 4:
+      {
+        //Playback
+        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        //SD_card::myFile.close();   // important?  Doesn't seem like it!!
+        //SD_card::myFile=SD_MMC.open("/filename");
+        break;
+      } 
+   case 5:
+      {
+        //Record
+        ArtnetStream::startrecord(); 
+        ArtnetStream::flag_recordedFile = 2;
+        break;
+      }  
+    } 
   server.send(200, "text/plain", modestr); //Send web page  // now send it back
 }
+
+int ButtonEndRecording(int flag){
+  if (flag == 2){
+    ArtnetStream::endrecord();
+    flag = 1; 
+    return flag;
+  }
+}
+
 
 // code to send the main web page
 void SendWebsite() 
@@ -110,7 +157,6 @@ void SendXML()
 
   /************ Append variables to XML ************/
     
-  /************ Initialize XML ************/
   
   sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
   strcat(XML, buf);
@@ -213,21 +259,16 @@ int WebServerSetup::setup_wireless (int state)
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
   delay(2000);
-
   /*
   if (!ETH.config(loacal_ip, gateway, subnet)) {
     Serial.println("STA Failed to configure");
   }*/
-
-
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
   }
-
   while (WebServerSetup::eth_connected == false){
     delay(1000);  //XX This here will fuck the entire system  && especially webserver!!!!
   }
-
   state = 2;
   server.on("/", SendWebsite);
   server.on("/xml", SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
@@ -235,7 +276,6 @@ int WebServerSetup::setup_wireless (int state)
   server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
   server.on("/led_set", ModeFunction);          //indian
   
-
   //Start server
   server.begin();                               // finally begin the server
 

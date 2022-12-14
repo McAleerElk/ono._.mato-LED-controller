@@ -141,7 +141,7 @@ void ArtnetESP32::begin(uint16_t nbpixels, uint16_t nbpixelsperuniverses,int sta
         last_size = nbpixelsperuniverses * 3;
     //create the task for the display
     xTaskCreatePinnedToCore(ArtnetESP32::afterFrameTask, "afterFrameTask", 3000, this, 1, &artnetAfterFrameHandle, 0);
-    //xTaskCreatePinnedToCore(ArtnetESP32::readFromSDTask, "readFromSDTask", 3000, this,1, &readFromSDHandle, 0);
+    xTaskCreatePinnedToCore(ArtnetESP32::readFromSDTask, "readFromSDTask", 3000, this,1, &readFromSDHandle, 0);
 
     Udp.begin(ART_NET_PORT);
 }

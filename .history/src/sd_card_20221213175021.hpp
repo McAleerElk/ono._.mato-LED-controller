@@ -1,0 +1,8 @@
+
+class SD_card {       // The class
+  public:             // Access specifier
+    static void setup_SD_MMC();
+    static bool sd_card_present;
+    static File myFile;
+  private:
+};

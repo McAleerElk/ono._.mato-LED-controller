@@ -13,10 +13,17 @@
 //#include <FastLED.h>
 
 //Header files
-#include <sd_card.h>
+#include <SD_card.hpp>
 
 int ServerState = 2;  // 0 = softAP //1 = wifi //Etherne = off
 int modeState = 0; 
+
+
+
+//
+uint32_t record_duration2=0;
+File myFile;
+
 
 //Timers
 uint32_t MODEdebug = 0; // Milliseconds. run through state machine once a second to print 
@@ -28,11 +35,11 @@ void setup() {
   Serial.begin(115200);
   delay(500);
   WebServerSetup::setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
-  setup_SD_MMC();
+  SD_card::setup_SD_MMC();
   WebServerSetup::setup_pins();  
   Pixel::setup();
   ArtnetStream::setup();
-  //disableCore0WDT(); //related to artnet
+  //disableCore0WDT(); //related to artnet¨
 }
 
 void loop() {
@@ -44,7 +51,8 @@ void stateMachine(){
 switch (WebServerSetup::MODE) {
     case 0:
       {
-        //Serial.println("CASE 0"); //Off
+        //Serial.println("CASE 0"); //Off¨
+        Pixel::blackout();
         break;
       }
     case 1:
@@ -55,22 +63,24 @@ switch (WebServerSetup::MODE) {
       }
     case 2:
       {
-        //Serial.println("CASE 2"); //DMX
+        //DMX
         break;
       }
    case 3:
       {
-        //Serial.println("CASE 3"); //Standalone 
+        //Standalone 
         break;
       }  
    case 4:
       {
-        //Serial.println("CASE 4"); //Playback
+        //Playback
+        ArtnetStream::playback();
         break;
       } 
    case 5:
       {
-        //Serial.println("CASE 5"); //Record
+        //Record
+        ArtnetStream::record();
         break;
       }  
     } 
