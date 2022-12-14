@@ -116,10 +116,10 @@ switch (WebServerSetup::MODE) {
       }  
    case 4:
       {
-        //Playback
+        //Playback   
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        //SD_card::myFile.close();   // important?  Doesn't seem like it!!
-        //SD_card::myFile=SD_MMC.open("/filename");
+        SD_card::myFile.close();   // important?  Doesn't seem like it!!
+        SD_card::myFile=SD_MMC.open("/filename");
         break;
       } 
    case 5:
@@ -156,8 +156,6 @@ void SendXML()
   strcpy(XML, "<?xml version = '1.0'?>\n<Data>\n");
 
   /************ Append variables to XML ************/
-    
-  
   sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
   strcat(XML, buf);
   sprintf(buf, "<IP1>%d</IP1>\n", Actual_IP[1]);

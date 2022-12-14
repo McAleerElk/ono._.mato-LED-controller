@@ -85,18 +85,13 @@ void ArtnetStream::record(){
 }
 */
 void ArtnetStream::playback(){
-
-  if(SD_card::sd_card_present)
+  if (!ArtnetStream::artnet.readNextFrameAndWait(SD_card::myFile))
   {
-    if (!ArtnetStream::artnet.readNextFrameAndWait(SD_card::myFile))
-    {
-      record_duration=millis()-record_duration;
-      SD_card::myFile.seek(0);
-      Serial.printf("duration %ld \n",record_duration);
-      record_duration=millis();
-    }
+    record_duration=millis()-record_duration;
+    SD_card::myFile.seek(0);
+    Serial.printf("duration %ld \n",record_duration);
+    record_duration=millis();
   }
-
 }
 
 void ArtnetStream::recordfunction()
