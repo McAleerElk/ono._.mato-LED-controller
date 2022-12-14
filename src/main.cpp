@@ -7,6 +7,7 @@
 #include "pixel.hpp"
 #include "artnetStream.hpp"
 #include "WebServerSetup.hpp"
+#include "preferences.hpp"
 
 //Libs
 #include <WebServer.h>  // standard library

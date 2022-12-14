@@ -1,0 +1,42 @@
+#include "preferences.hpp"
+
+
+/*
+void Pref_EEPROM::SaveEEPROM(str namespace){
+  preferences.begin("credentials", false);
+  preferences.putString("ssid", ssid); 
+  preferences.putString("password", password);
+  preferences.end("credentials", false);
+  Serial.println("Network Credentials Saved using Preferences");
+
+}*/
+Preferences Pref::preferences;
+//Pref::preferences.begin("System settings", false);  // false means both read/write
+
+//  NOTES  //    
+/*
+
+namespace{
+  key: value
+  password: your_password
+}
+
+
+*/
+
+/*
+void Pref::SaveEEPROM(String key){
+  preferences.begin("credentials", false);
+  preferences.putString("ssid", ssid); 
+  preferences.putString("password", password);
+  preferences.end("credentials", false);
+  Serial.println("Network Credentials Saved using Preferences");
+}
+*/
+
+
+void Pref::ReadEEPROM(String key){
+    Pref::preferences.begin("credentials", false);
+    unsigned int counter = preferences.getUInt("counter", 0);
+    Pref::preferences.end("credentials", false);
+}

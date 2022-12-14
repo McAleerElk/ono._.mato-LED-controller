@@ -95,6 +95,15 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       display:inline;
     }
 
+        .smallbodytext {
+      font-family: "Verdana", "Arial", sans-serif;
+      font-size: 19px;
+      text-align: left;
+      font-weight: light;
+      border-radius: 5px;
+      display:inline;
+    }
+
     .button {
       background-color: #4CAF50; /* Green */
       border: none;
@@ -219,7 +228,29 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
           </div>
       </div>
     </header>
-  
+
+    <header>
+      <main class="container" style="margin-top:70px">
+        <div class="category">Configure artnet</div>
+        <form action="/get">
+          <div class="smallbodytext">Start universe</div><br>
+          
+          <input class="smallbodytext" type="text" name="input1">
+          <input class="smallbodytext" type="submit" value="Update"> 
+          <div class="bodytext"><span id="StartUni"></span> </div>
+        </form><br>
+        <form action="/get">
+          <div class="smallbodytext">LED's per output channel</div><br>
+          <input class="smallbodytext" type="text" name="input2">
+          <input class="smallbodytext" type="submit" value="Update">
+        </form><br>
+        <form action="/get">
+          <div class="smallbodytext">LED's per universe</div><br>
+          <input class="smallbodytext" type="text" name="input2">
+          <input class="smallbodytext" type="submit" value="Update">
+        </form><br>
+  </header>
+
     <main class="container" style="margin-top:70px">
       <div class="category">WiFi</div>
       <!br>
