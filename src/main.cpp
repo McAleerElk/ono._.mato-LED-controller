@@ -53,7 +53,7 @@ switch (WebServerSetup::MODE) {
     case 0:
       {
         //Serial.println("CASE 0"); //Off¨
-        //Pixel::blackout();
+        Pixel::blackout();
         break;
       }
     case 1:

@@ -26,7 +26,7 @@ class WebServerSetup {         // The class
     static bool ButtonLED;
     static int MODE;
     static bool eth_connected;
-      
+    
    /* static uint8_t * a(void);
     static void b(void);
     static void c(void);*/

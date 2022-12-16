@@ -68,6 +68,13 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       height: 20px;
        padding: 3px 15px;
     }
+    form label {
+      display: inline-block;
+      width: 100px;
+    }
+    form div {
+      margin-bottom: 10px;
+    }
     .tabledata {
       font-size: 24px;
       position: relative;
@@ -229,16 +236,21 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       </div>
     </header>
 
+
+
+
+
     <header>
       <main class="container" style="margin-top:70px">
         <div class="category">Configure artnet</div>
+        
         <form action="/get">
           <div class="smallbodytext">Start universe</div><br>
-          
           <input class="smallbodytext" type="text" name="input1">
           <input class="smallbodytext" type="submit" value="Update"> 
           <div class="bodytext"><span id="StartUni"></span> </div>
         </form><br>
+
         <form action="/get">
           <div class="smallbodytext">LED's per output channel</div><br>
           <input class="smallbodytext" type="text" name="input2">
@@ -251,8 +263,27 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
         </form><br>
   </header>
 
+
+
+
+    <form onSubmit = "event.preventDefault(); formToJson(this);">
+        <label class="label">Start Universe</label>
+        <input type = "text" name = "start" placeholder="Start"/>
+        <br/>
+        <label>LED's</label>
+        <input type = "text" name = "amt" placeholder="Amount"/>
+        <br/>
+        <label class="label">Start universe</label>
+        <input type = "text" name = "uni" placeholder="Amount"/>
+        <br/>
+        <input type="submit" value="Submit">
+    </form>
+
+
+
+
     <main class="container" style="margin-top:70px">
-      <div class="category">WiFi</div>
+      <div class="category">Ethernet</div>
       <!br>
       <div style="border-radius: 10px !important;">
       <table style="width:50%">
@@ -271,37 +302,11 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       </tr>
       <tr>
         <td><div class="bodytext"><span id="SSID"></span></div></td>
-       
         <td><div class="bodytext"><span id="IP0"></span>.<span id="IP1"></span>.<span id="IP2"></span>.<span id="IP3"></span></div></td>
         <td><div class="tabledata" id = "rssi"></div></td>
       </table>
       <br>
-    <div class="category">Mode</div>
-    <!br>
-      <table style="width:50%">
-      <colgroup>
-        <col span="1" style="background-color:rgb(230,230,230); width: 20%; color:#000000 ;">
-        <col span="1" style="background-color:rgb(200,200,200); width: 25%; color:#000000 ;">
-        <col span="1" style="background-color:rgb(180,180,180); width: 25%; color:#000000 ;">
-      </colgroup>
-      <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
-      <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
-      <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
       
-      <tr>
-        <th colspan="1"><div class="heading">Input</div></th>
-        <th colspan="1"><div class="heading">Route</div></th>
-        <th colspan="1"><div class="heading">Status</div></th>
-      </tr>
-        <tr>
-        <td><div class="bodytext">Art-net</div></td>
-        <td><div class="bodytext">WiFi</div></td>
-        <td><div class="tabledata" id = "switch"></div></td>
-      </tr>
-      </table>
-
-    </div>
-    <br>
     <div class="category">Controls</div>
     <button type="button" class = "btn" id = "btn0" onclick="ButtonPress0()">Toggle</button>
     <div class="bodytext">LED </div>
@@ -330,7 +335,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
   
   </body>
   <script type = "text/javascript">
-  
+
     // global variable visible to all java functions
     var xmlHttp=createXmlHttpObject();
     // function to create XML object
@@ -343,19 +348,11 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       }
       return xmlHttp;
     }
-    // function to handle button press from HTML code above
-    // and send a processing string back to server
-    // this processing string is use in the .on method
+
     function ButtonPress0() {
       var xhttp = new XMLHttpRequest(); 
       var message;
-      // if you want to handle an immediate reply (like status from the ESP
-      // handling of the button press use this code
-      // since this button status from the ESP is in the main XML code
-      // we don't need this
-      // remember that if you want immediate processing feedbac you must send it
-      // in the ESP handling function and here
-      
+
       xhttp.onreadystatechange = function() {
         if (this.readyState == 4 && this.status == 200) {
           message = this.responseText;
@@ -365,20 +362,23 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       xhttp.open("PUT", "BUTTON_0", false);
       xhttp.send();
     }
-    // function to handle button press from HTML code above
-    // and send a processing string back to server
-    // this processing string is use in the .on method
     
-    function ButtonMode(mode) {
-      var xhttp = new XMLHttpRequest(); 
-      xhttp.onreadystatechange = function() {
-        if (this.readyState == 4 && this.status == 200) {
-            document.getElementById("displaymode").innerHTML = this.responseText;
-          }
-        };
-      xhttp.open("GET", "BUTTON_MODE?MODE"+mode, true);
-      xhttp.send(); 
+
+    function formToJson(form){
+        var start = form.start.value;   
+        var amt = form.amt.value
+        var uni = form.uni.value
+        var jsonFormInfo = JSON.stringify({
+            start:start, 
+            amt:amt,
+            uni:uni
+        });
+      var xhttp = new XMLHttpRequest();
+      xhttp.open("GET", "channel1?message="+jsonFormInfo, false);
+      xhttp.send();
     }
+
+
 
     function send(led_sts) 
     {
@@ -392,13 +392,6 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       xhttp.send();
 }
 
-      function ButtonMode1() {
-      var xhttp = new XMLHttpRequest();
-
-      xhttp.open("PUT", "BUTTON_MODE?MODE"+mode, true);
-      xhttp.send(); 
-    }
-    
     function UpdateSlider(value) {
       var xhttp = new XMLHttpRequest();
       xhttp.onreadystatechange = function() {
@@ -407,15 +400,11 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
           document.getElementById("fanrpm").innerHTML=this.responseText;
         }
       }
-      // this syntax is really weird the ? is a delimiter
-      // first arg UPDATE_SLIDER is use in the .on method
-      // server.on("/UPDATE_SLIDER", UpdateSlider);
-      // then the second arg VALUE is use in the processing function
-      // String t_state = server.arg("VALUE");
-      // then + the controls value property
       xhttp.open("PUT", "UPDATE_SLIDER?VALUE="+value, true);
       xhttp.send();
     }
+
+
     // function to handle the response from the ESP
     function response(){
       var message;
@@ -466,21 +455,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       }
       barwidth = message / 40.95;
       document.getElementById("rssi").innerHTML=message;
-      document.getElementById("rssi").style.width=(barwidth+"%");
-      // if you want to use global color set above in <style> section
-      // other wise uncomment and let the value dictate the color
-      //document.getElementById("rssi").style.backgroundColor=color;
-      //document.getElementById("rssi").style.borderRadius="5px";
-      /*
-      xmldoc = xmlResponse.getElementsByTagName("V0"); //volts for A0
-      message = xmldoc[0].firstChild.nodeValue;
-      document.getElementById("v0").innerHTML=message;
-      document.getElementById("v0").style.width=(barwidth+"%");
-      // you can set color dynamically, maybe blue below a value, red above
-      document.getElementById("v0").style.backgroundColor=color;
-      //document.getElementById("v0").style.borderRadius="5px";*/
-  
-     
+      document.getElementById("rssi").style.width=(barwidth+"%");     
     
       xmldoc = xmlResponse.getElementsByTagName("LED");
       message = xmldoc[0].firstChild.nodeValue;

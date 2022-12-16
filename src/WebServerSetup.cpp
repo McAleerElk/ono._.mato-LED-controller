@@ -4,6 +4,7 @@
 #include "artnetStream.hpp"
 #include <sd_card.hpp>
 #include <ArtnetESP32.h>
+#include <ArduinoJson.h>
 
 /*********** Network credentials ***********/
 #define LOCAL_SSID "TP-Link_44FD"
@@ -81,6 +82,40 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
     {server.send(200, "text/plain", "0");} //Send web page
 }
 
+ void Channel1()
+ {
+  String jsonstr  = server.arg("message"); //look for variable state 
+  
+  int str_len = jsonstr.length() + 1; 
+  Serial.print("Length is: ");
+  Serial.print(str_len);
+  char char_array[str_len];
+  jsonstr.toCharArray(char_array, str_len);
+  Serial.println("message = ");
+  Serial.println(char_array);
+  DynamicJsonDocument doc(1024);  //For parsing incoming json objects
+  DeserializationError error = deserializeJson(doc, char_array);
+  // Test if parsing succeeds.
+  if (error) {
+    Serial.print(F("deserializeJson() failed: "));
+    Serial.println(error.f_str());
+    return;
+  }
+  
+  Serial.println("**** Succeded ****");
+  int start = doc["start"];
+  int amt = doc["amt"];
+  int uni = doc["uni"];
+  
+  Serial.println("JSON: ");
+  Serial.println(start);
+  Serial.println(amt);
+  Serial.println(uni);
+  
+  server.send(200, "text/plain", "0");
+   /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
+ }
+
 void ModeFunction() //(activated via .on call)
 {
  String modestr = server.arg("state"); //look for variable state 
@@ -140,7 +175,6 @@ int ButtonEndRecording(int flag){
     return flag;
   }
 }
-
 
 // code to send the main web page
 void SendWebsite() 
@@ -273,6 +307,7 @@ int WebServerSetup::setup_wireless (int state)
   server.on("/UPDATE_SLIDER", UpdateSlider);    // execute the .on call which triggers a function
   server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
   server.on("/led_set", ModeFunction);          //indian
+  server.on("/channel1", Channel1);   
   
   //Start server
   server.begin();                               // finally begin the server
