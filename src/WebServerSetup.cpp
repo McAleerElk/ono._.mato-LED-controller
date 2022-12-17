@@ -4,7 +4,7 @@
 #include "artnetStream.hpp"
 #include <sd_card.hpp>
 #include <ArtnetESP32.h>
-
+#include "preferences.hpp"
 
 /*********** Network credentials ***********/
 #define LOCAL_SSID "TP-Link_44FD"
@@ -120,12 +120,15 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
     Serial.println(error.c_str());
     return;
   }
-  Serial.println("Updated HSVJSON");
-
-  
+  Serial.println("Updated HSV global varialbles");
   Pixel::Hue = WebServerSetup::doc["H"];
   Pixel::Sat = WebServerSetup::doc["S"];
   Pixel::Val = WebServerSetup::doc["V"];
+
+  Serial.println("Updated Preferences: HSV");
+  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyH,WebServerSetup::doc["H"]);
+  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyS,WebServerSetup::doc["S"]);
+  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyV,WebServerSetup::doc["V"]);
 
   Serial.println("HSV IS: ");
   Serial.println(Pixel::Hue);

@@ -23,25 +23,31 @@ namespace{
   width: value
   height: your_password
 }
-
 */
+Preferences Pref::preferences;
 
-const char* Pref::nameLedConfig = "LedConfig";
-const char* Pref::keyWidth = "width";
-const char* Pref::keyHeight = "height";
+//namespace: HSVsave
+const char* Pref::namespaceHSV = "HSVsave";
+const char* Pref::keyH = "H";
+const char* Pref::keyS = "S";
+const char* Pref::keyV = "V";
+
+//namespace: ModeBoot
+const char* Pref::namespaceModeBoot = "ModeBoot" ;
+const char* Pref::ModeBoot = "0";
 
 
+//function  
 void Pref::SaveEEPROM(const char* namesp, const char* key, int value){
   preferences.begin(namesp, false);
-  preferences.putInt(key, value); 
+  preferences.putUChar(key, value); 
   preferences.end();
   Serial.println("Saved to EEPROM");
   delay (1000);
 }
 
-
 void Pref::ReadEEPROM(const char* namesp, const char* key, int value){
-    Pref::preferences.begin(namesp, false);
+    Pref::preferences.begin(namesp, true);  //Use only read-mode
     Serial.print(preferences.getUInt(key, value));
     Pref::preferences.end();
     Serial.println("Read from EEPROM");

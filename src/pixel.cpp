@@ -4,9 +4,9 @@ FASTLED_USING_NAMESPACE
 
 CRGB leds[NUM_LEDS];
 
-int Pixel::Hue;
-int Pixel::Sat;
-int Pixel::Val;
+unsigned char Pixel::Hue;
+unsigned char Pixel::Sat;
+unsigned char Pixel::Val;
 
 
 uint8_t * Pixel::getHandle(void){

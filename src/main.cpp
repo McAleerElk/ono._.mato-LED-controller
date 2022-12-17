@@ -93,5 +93,7 @@ switch (WebServerSetup::MODE) {
     {
       MODEdebug = millis();
       Serial.print("CASE: "+ WebServerSetup::MODE);
+      //Print from preferences: 
+      //Pref::ReadEEPROM(Pref::namespaceHSV, Pref::keyH);
     }
   }

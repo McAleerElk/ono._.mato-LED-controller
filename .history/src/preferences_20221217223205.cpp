@@ -1,0 +1,48 @@
+#include "preferences.hpp"
+/*
+void Pref_EEPROM::SaveEEPROM(str namespace){
+  preferences.begin("credentials", false);
+  preferences.putString("ssid", ssid); 
+  preferences.putString("password", password);
+  preferences.end("credentials", false);
+  Serial.println("Network Credentials Saved using Preferences");
+}*/
+//Preferences Pref::preferences;
+
+//Pref::preferences.begin("System settings", false);  // false means both read/write
+
+//  NOTES  //    
+/*
+
+namespace{
+  key: value
+  password: your_password
+}
+
+namespace{
+  width: value
+  height: your_password
+}
+*/
+
+const char* Pref::namespace_HSV = "HSVsave";
+const char* Pref::keyH = "H";
+const char* Pref::keyS = "S";
+const char* Pref::keyV = "V";
+
+//function  
+void Pref::SaveEEPROM(const char* namesp, const char* key, int value){
+  preferences.begin(namesp, false);
+  preferences.putInt(key, value); 
+  preferences.end();
+  Serial.println("Saved to EEPROM");
+  delay (1000);
+}
+
+void Pref::ReadEEPROM(const char* namesp, const char* key, int value){
+    Pref::preferences.begin(namesp, false);
+    Serial.print(preferences.getUInt(key, value));
+    Pref::preferences.end();
+    Serial.println("Read from EEPROM");
+    delay (1000);
+}

@@ -26,9 +26,9 @@ class Pixel {         // The class
 
     //To be used in standalone HSV mode
     static void HSV();
-    static int Hue; //Hue 
-    static int Sat; //Saturation
-    static int Val; //Value
+    static unsigned char Hue; //Hue 
+    static unsigned char Sat; //Saturation
+    static unsigned char Val; //Value   // value between 0 and 255
     
 
 
