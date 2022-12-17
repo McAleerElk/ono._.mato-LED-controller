@@ -10,6 +10,18 @@ class Pixel {         // The class
     static uint8_t * getHandle(void);
     static void setup(void);
     static void display(void);
+
+    //Called in OFF mode
     static void blackout(void);
+
+    //Currently called in DMX mode
     static void blueout(void);
+
+    //To be used in standalone HSV mode
+    static void HSV();
+    static int Hue; //Hue 
+    static int Sat; //Saturation
+    static int Val; //Value
+
+
 };

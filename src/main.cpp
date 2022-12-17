@@ -65,12 +65,13 @@ switch (WebServerSetup::MODE) {
     case 2:
       {
         //DMX
+        Pixel::blueout();
         break;
       }
    case 3:
       {
         //Standalone 
-        Pixel::blueout();
+        Pixel::HSV(); // Uses global variables Hue Sat Val -- Not Ideal
         break;
       }  
    case 4:

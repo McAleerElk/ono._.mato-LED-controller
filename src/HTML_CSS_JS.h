@@ -102,7 +102,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       display:inline;
     }
 
-        .smallbodytext {
+      .smallbodytext {
       font-family: "Verdana", "Arial", sans-serif;
       font-size: 19px;
       text-align: left;
@@ -236,53 +236,54 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       </div>
     </header>
 
-
-
-
-
     <header>
       <main class="container" style="margin-top:70px">
-        <div class="category">Configure artnet</div>
-        
-        <form action="/get">
-          <div class="smallbodytext">Start universe</div><br>
-          <input class="smallbodytext" type="text" name="input1">
-          <input class="smallbodytext" type="submit" value="Update"> 
-          <div class="bodytext"><span id="StartUni"></span> </div>
-        </form><br>
-
-        <form action="/get">
-          <div class="smallbodytext">LED's per output channel</div><br>
-          <input class="smallbodytext" type="text" name="input2">
-          <input class="smallbodytext" type="submit" value="Update">
-        </form><br>
-        <form action="/get">
-          <div class="smallbodytext">LED's per universe</div><br>
-          <input class="smallbodytext" type="text" name="input2">
-          <input class="smallbodytext" type="submit" value="Update">
-        </form><br>
-  </header>
-
-
-
-
+        <div class="category">Configure Art-net</div>
     <form onSubmit = "event.preventDefault(); formToJson(this);">
         <label class="label">Start Universe</label>
-        <input type = "text" name = "start" placeholder="Start"/>
+        <input type = "text" name = "start" placeholder="[0 - limit]"/>
         <br/>
         <label>LED's</label>
-        <input type = "text" name = "amt" placeholder="Amount"/>
+        <input type = "text" name = "amt" placeholder="[0 - limit]"/>
         <br/>
         <label class="label">Start universe</label>
-        <input type = "text" name = "uni" placeholder="Amount"/>
+        <input type = "text" name = "uni" placeholder="[0 - limit]"/>
         <br/>
         <input type="submit" value="Submit">
     </form>
+ </header>
+    
 
+    <header>
+      <main class="container" style="margin-top:10px">
+        <div class="category">Standalone HSV</div>
+    <form onSubmit = "event.preventDefault(); HSV_ALL(this);">
+        <label class="label">Hue</label>
+        <input type = "text" name = "H" placeholder="[0 - 255]"/>
+        <br/>
+        <label class="label">Saturation</label>
+        <input type = "text" name = "S" placeholder="[0 - 255]"/>
+        <br/>
+        <label class="label">Value</label>
+        <input type = "text" name = "V" placeholder="[0 - 255]"/>
+        <br/>
+        <input type="submit" value="Submit">
+    </form>
+    </header>
 
+    <header>
+      <main class="container" style="margin-top:10px">
+        <div class="category">Configure IP</div>
+    <form onSubmit = "event.preventDefault(); IP_CONFIG(this);">
+        <input type = "text" name = "IP1" placeholder="000"/>
+        <input type = "text" name = "IP2" placeholder="000"/>
+        <input type = "text" name = "IP3" placeholder="000"/>
+        <input type = "text" name = "IP4" placeholder="000"/>
+        <input type="submit" value="Submit">
+    </form>
+      </header>
 
-
-    <main class="container" style="margin-top:70px">
+    <main class="container" style="margin-top:10px">
       <div class="category">Ethernet</div>
       <!br>
       <div style="border-radius: 10px !important;">
@@ -366,8 +367,8 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
 
     function formToJson(form){
         var start = form.start.value;   
-        var amt = form.amt.value
-        var uni = form.uni.value
+        var amt = form.amt.value;
+        var uni = form.uni.value;
         var jsonFormInfo = JSON.stringify({
             start:start, 
             amt:amt,
@@ -377,6 +378,39 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       xhttp.open("GET", "channel1?message="+jsonFormInfo, false);
       xhttp.send();
     }
+
+
+    function HSV_ALL(form){
+        var H = form.H.value;   
+        var S = form.S.value;
+        var V = form.V.value;
+        var jsonFormInfo = JSON.stringify({
+            H:H, 
+            S:S,
+            V:V
+        });
+      var xhttp = new XMLHttpRequest();
+      xhttp.open("GET", "HSV?message="+jsonFormInfo, false);
+      xhttp.send();
+    }
+    
+
+    function IP_CONFIG(form){
+        var IP1 = form.IP1.value;   
+        var IP2 = form.IP2.value;
+        var IP3 = form.IP3.value;
+        var IP4 = form.IP4.value;
+        var jsonFormInfo = JSON.stringify({
+            IP1:IP1, 
+            IP2:IP2,
+            IP3:IP3,
+            IP4:IP4
+        });
+      var xhttp = new XMLHttpRequest();
+      xhttp.open("GET", "IPCONFIG?message="+jsonFormInfo, false);
+      xhttp.send();
+    }
+
 
 
 

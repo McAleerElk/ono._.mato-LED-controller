@@ -48,6 +48,9 @@ IPAddress loacal_ip(169, 254, 1, 110);
 IPAddress subnet(255, 255, 0, 0);
 IPAddress gateway(0,0,0,0);
 
+//doc for 3channels
+StaticJsonDocument<200> doc;  //For parsing incoming json objects
+
 //#define USE_STATIC_IP
 
 /************ From artnetStream *********  ********************  **********************  ***********************/
@@ -89,14 +92,81 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
  void Channel1()
  {
   String jsonstr  = server.arg("message"); //look for variable state 
+  DeserializationError error = deserializeJson(doc, jsonstr);
+
+  if (error) {    // Test if parsing succeeds.
+    Serial.print(F("deserializeJson() failed: "));
+    Serial.println(error.c_str());
+    return;
+  }
+  int start = doc["start"];
+  int amt = doc["amt"];
+  int uni = doc["uni"];
+  Serial.println("LED config is: ");
+  Serial.println(start);
+  Serial.println(amt);
+  Serial.println(uni);
+  server.send(200, "text/plain", "0");
+   /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
+ }
+
+  void HSVjson()
+ {
+  String jsonstr  = server.arg("message"); //look for variable state 
+  
+  DeserializationError error = deserializeJson(doc, jsonstr);
+
+  if (error) {  // Test if parsing succeeds.
+    Serial.print(F("deserializeJson() failed: "));
+    Serial.println(error.c_str());
+    return;
+  }
+  Pixel::Hue = doc["H"];
+  Pixel::Sat = doc["S"];
+  Pixel::Val = doc["V"];
+
+  Serial.println("HSV IS: ");
+  Serial.println(Pixel::Hue);
+  Serial.println(Pixel::Sat);
+  Serial.println(Pixel::Val);
+  server.send(200, "text/plain", "0");
+   /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
+ }
+
+  void IP_CONFIG()
+ {
+  String jsonstr  = server.arg("message"); //look for variable state 
+  DeserializationError error = deserializeJson(doc, jsonstr);
+
+  Serial.println("IP IS: ");
+  Serial.println(jsonstr);
+  if (error) {  // Test if parsing succeeds.
+    Serial.print(F("deserializeJson() failed: "));
+    Serial.println(error.c_str());
+    return;
+  }
+  int IP1 = doc["IP1"];
+  int IP2 = doc["IP2"];
+  int IP3 = doc["IP3"];
+  int IP4 = doc["IP4"];
+
+  Serial.println("IP IS: ");
+  Serial.println(IP1);
+  Serial.println(IP2);
+  Serial.println(IP3);
+  Serial.println(IP4);
+  server.send(200, "text/plain", "0");
+   /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
+ }
+
+/*
+  void HSV()
+ {
+  String jsonstr  = server.arg("message"); //look for variable state 
   int str_len = jsonstr.length() + 1; 
-  Serial.print("Length is: ");
-  Serial.print(str_len);
   char char_array[str_len];
   jsonstr.toCharArray(char_array, str_len);
-  Serial.println("message = ");
-  Serial.println(char_array);
-  DynamicJsonDocument doc(1024);  //For parsing incoming json objects
+  
   DeserializationError error = deserializeJson(doc, char_array);
   // Test if parsing succeeds.
   if (error) {
@@ -104,21 +174,19 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
     Serial.println(error.f_str());
     return;
   }
-  
   Serial.println("**** Succeded ****");
-  int start = doc["start"];
-  int amt = doc["amt"];
-  int uni = doc["uni"];
-  
-  Serial.println("JSON: ");
-  Serial.println(start);
-  Serial.println(amt);
-  Serial.println(uni);
-  
-  server.send(200, "text/plain", "0");
-   /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
- }
+  int H = doc["H"];
+  int S = doc["S"];
+  int V = doc["V"];
+  Serial.println("HSV IS: ");
+  Serial.println(H);
+  Serial.println(S);
+  Serial.println(V);
 
+  server.send(200, "text/plain", "0");
+   //DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);
+ }
+*/
 void ModeFunction() //(activated via .on call)
 {
  String modestr = server.arg("state"); //look for variable state 
@@ -313,6 +381,8 @@ int WebServerSetup::setup_wireless (int state)
   server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
   server.on("/led_set", ModeFunction);          //indian
   server.on("/channel1", Channel1);   
+  server.on("/HSV", HSVjson);   
+  server.on("/IPCONFIG", IP_CONFIG);   
   
   //Start server
   server.begin();                               // finally begin the server

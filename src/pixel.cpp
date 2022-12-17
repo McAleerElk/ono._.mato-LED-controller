@@ -4,6 +4,11 @@ FASTLED_USING_NAMESPACE
 
 CRGB leds[NUM_LEDS];
 
+int Pixel::Hue;
+int Pixel::Sat;
+int Pixel::Val;
+
+
 uint8_t * Pixel::getHandle(void){
     //return getLedsPointer((uint8_t*) leds);
     return (uint8_t*) leds;
@@ -30,11 +35,19 @@ void Pixel::blackout()
     FastLED.clear();
 }
 
-
 void Pixel::blueout()
 {
     FastLED.clear();
     fill_solid(leds, NUM_LEDS, CRGB::Blue);
+    FastLED.show();
+    FastLED.clear();
+}
+
+void Pixel::HSV()
+{
+    FastLED.clear();
+    CHSV color = CHSV(Pixel::Hue, Pixel::Sat, Pixel::Val);
+    fill_solid(leds, NUM_LEDS, color);
     FastLED.show();
     FastLED.clear();
 }
