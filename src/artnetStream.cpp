@@ -4,7 +4,7 @@
 //#include "WebServerSetup.hpp"
 #include "SD_card.hpp"
 
-//#define ARTNET_DEBUG
+#define ARTNET_DEBUG
 //#define USE_CONFIG
 
 #include <ESPmDNS.h>

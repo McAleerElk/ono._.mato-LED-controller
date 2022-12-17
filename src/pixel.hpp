@@ -10,5 +10,6 @@ class Pixel {         // The class
     static uint8_t * getHandle(void);
     static void setup(void);
     static void display(void);
-     static void blackout(void);
+    static void blackout(void);
+    static void blueout(void);
 };

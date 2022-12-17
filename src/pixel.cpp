@@ -29,3 +29,12 @@ void Pixel::blackout()
     FastLED.show();
     FastLED.clear();
 }
+
+
+void Pixel::blueout()
+{
+    FastLED.clear();
+    fill_solid(leds, NUM_LEDS, CRGB::Blue);
+    FastLED.show();
+    FastLED.clear();
+}

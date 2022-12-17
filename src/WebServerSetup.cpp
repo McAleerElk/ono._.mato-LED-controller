@@ -44,7 +44,11 @@ int ButtonEndRecording(int flag);
 
 IPAddress ip;                           // used for serial prints
 WebServer server(80);                   // gotta create a server
+IPAddress loacal_ip(169, 254, 1, 110);
+IPAddress subnet(255, 255, 0, 0);
+IPAddress gateway(0,0,0,0);
 
+//#define USE_STATIC_IP
 
 /************ From artnetStream *********  ********************  **********************  ***********************/
 
@@ -85,7 +89,6 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
  void Channel1()
  {
   String jsonstr  = server.arg("message"); //look for variable state 
-  
   int str_len = jsonstr.length() + 1; 
   Serial.print("Length is: ");
   Serial.print(str_len);
@@ -127,8 +130,8 @@ switch (WebServerSetup::MODE) {
     case 0:
       {
          // set buffer to null before calling blackout... in order to 
-        Pixel::blackout();
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        Pixel::blackout();
         break;
       }
     case 1:
@@ -153,8 +156,8 @@ switch (WebServerSetup::MODE) {
       {
         //Playback   
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        SD_card::myFile.close();   // important?  Doesn't seem like it!!
-        SD_card::myFile=SD_MMC.open("/filename");
+        //SD_card::myFile.close();   // important?  Doesn't seem like it!!
+        //SD_card::myFile=SD_MMC.open("/filename");
         break;
       } 
    case 5:
@@ -291,10 +294,12 @@ int WebServerSetup::setup_wireless (int state)
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
   delay(2000);
-  /*
+  
+  #ifdef USE_STATIC_CONFIG
   if (!ETH.config(loacal_ip, gateway, subnet)) {
     Serial.println("STA Failed to configure");
-  }*/
+  }
+  #endif USE_STATIC_CONFIG
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
   }
@@ -311,6 +316,5 @@ int WebServerSetup::setup_wireless (int state)
   
   //Start server
   server.begin();                               // finally begin the server
-
   return state;
 }

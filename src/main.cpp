@@ -70,6 +70,7 @@ switch (WebServerSetup::MODE) {
    case 3:
       {
         //Standalone 
+        Pixel::blueout();
         break;
       }  
    case 4:
