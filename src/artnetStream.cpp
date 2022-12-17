@@ -15,8 +15,6 @@ int ArtnetStream::flag_recordedFile = 0;
 //timers
 uint32_t record_duration=0;
 
-
-
 // Enter a MAC address and IP address for your controller below.
 // The IP address will be dependent on your local network:
 
@@ -48,7 +46,6 @@ void ArtnetStream::loop() {
       ArtnetStream::artnet.readFrame(); //ask to read a full frame
     }
 }
-
 
 void ArtnetStream::startrecord(){
     SD_card::myFile=SD_MMC.open("/filename",FILE_WRITE);

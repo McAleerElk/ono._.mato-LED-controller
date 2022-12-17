@@ -226,7 +226,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     <header>
       <div class="navbar fixed-top">
           <div class="container">
-            <div class="navtitle">Hackstage &#60&#8226&#62 HackSpot</div>
+            <div class="navtitle">Hackstage</div>
             <div class="navdata" id = "date">mm/dd/yyyy</div>
             <div class="navheading">DATE</div><br>
             <div class="navdata" id = "time">00:00:00</div>
@@ -240,16 +240,15 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       <main class="container" style="margin-top:70px">
         <div class="category">Configure Art-net</div>
     <form onSubmit = "event.preventDefault(); formToJson(this);">
-        <label class="label">Start Universe</label>
+        <label class="label">Start universe</label>
         <input type = "text" name = "start" placeholder="[0 - limit]"/>
+        <input type="submit" value="Submit">
         <br/>
-        <label>LED's</label>
+        <label>LEDs</label>
         <input type = "text" name = "amt" placeholder="[0 - limit]"/>
         <br/>
-        <label class="label">Start universe</label>
-        <input type = "text" name = "uni" placeholder="[0 - limit]"/>
-        <br/>
-        <input type="submit" value="Submit">
+        <label class="label">LEDs/universe</label>
+        <input type = "text" name = "uni" placeholder="[0 - 170]"/>
     </form>
  </header>
     
@@ -260,6 +259,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     <form onSubmit = "event.preventDefault(); HSV_ALL(this);">
         <label class="label">Hue</label>
         <input type = "text" name = "H" placeholder="[0 - 255]"/>
+         <input type="submit" value="Submit">
         <br/>
         <label class="label">Saturation</label>
         <input type = "text" name = "S" placeholder="[0 - 255]"/>
@@ -267,7 +267,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
         <label class="label">Value</label>
         <input type = "text" name = "V" placeholder="[0 - 255]"/>
         <br/>
-        <input type="submit" value="Submit">
+       
     </form>
     </header>
 
@@ -351,14 +351,14 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     }
 
     function ButtonPress0() {
-      var xhttp = new XMLHttpRequest(); 
-      var message;
+    var xhttp = new XMLHttpRequest(); 
+    var message;
 
-      xhttp.onreadystatechange = function() {
-        if (this.readyState == 4 && this.status == 200) {
-          message = this.responseText;
-          // update some HTML data
-        }
+    xhttp.onreadystatechange = function() {
+      if (this.readyState == 4 && this.status == 200) {
+        message = this.responseText;
+        // update some HTML data
+      }
       }
       xhttp.open("PUT", "BUTTON_0", false);
       xhttp.send();
@@ -366,13 +366,13 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     
 
     function formToJson(form){
-        var start = form.start.value;   
-        var amt = form.amt.value;
-        var uni = form.uni.value;
-        var jsonFormInfo = JSON.stringify({
-            start:start, 
-            amt:amt,
-            uni:uni
+      var start = form.start.value;   
+      var amt = form.amt.value;
+      var uni = form.uni.value;
+      var jsonFormInfo = JSON.stringify({
+          start:start, 
+          amt:amt,
+          uni:uni
         });
       var xhttp = new XMLHttpRequest();
       xhttp.open("GET", "channel1?message="+jsonFormInfo, false);
@@ -381,14 +381,14 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
 
 
     function HSV_ALL(form){
-        var H = form.H.value;   
-        var S = form.S.value;
-        var V = form.V.value;
-        var jsonFormInfo = JSON.stringify({
-            H:H, 
-            S:S,
-            V:V
-        });
+      var H = parseInt(form.H.value);   
+      var S = parseInt(form.S.value);
+      var V = parseInt(form.V.value);
+      var jsonFormInfo = JSON.stringify({
+          H:H, 
+          S:S,
+          V:V
+      });
       var xhttp = new XMLHttpRequest();
       xhttp.open("GET", "HSV?message="+jsonFormInfo, false);
       xhttp.send();
@@ -396,22 +396,21 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     
 
     function IP_CONFIG(form){
-        var IP1 = form.IP1.value;   
-        var IP2 = form.IP2.value;
-        var IP3 = form.IP3.value;
-        var IP4 = form.IP4.value;
-        var jsonFormInfo = JSON.stringify({
-            IP1:IP1, 
-            IP2:IP2,
-            IP3:IP3,
-            IP4:IP4
-        });
+      var IP1 = parseInt(form.IP1.value); //Parse Int will ignore any spaces 
+      var IP2 =parseInt(form.IP2.value);  //Parse Int will ignore any spaces 
+      var IP3 = parseInt(form.IP3.value); //Parse Int will ignore any spaces 
+      var IP4 = parseInt(form.IP4.value); //Parse Int will ignore any spaces 
+
+      var jsonFormInfo = JSON.stringify({
+          IP1:IP1, 
+          IP2:IP2,
+          IP3:IP3,
+          IP4:IP4
+      });
       var xhttp = new XMLHttpRequest();
       xhttp.open("GET", "IPCONFIG?message="+jsonFormInfo, false);
       xhttp.send();
     }
-
-
 
 
     function send(led_sts) 
@@ -474,6 +473,11 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       document.getElementById("IP3").innerHTML=message;
 
       //SSID
+      xmldoc = xmlResponse.getElementsByTagName("SSID");
+      message = xmldoc[0].firstChild.nodeValue;
+      document.getElementById("SSID").innerHTML=message;
+
+      //IPtrue
       xmldoc = xmlResponse.getElementsByTagName("SSID");
       message = xmldoc[0].firstChild.nodeValue;
       document.getElementById("SSID").innerHTML=message;

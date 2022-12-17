@@ -556,7 +556,7 @@ void ArtnetESP32::recordArtnetTask(void *pvParameters)
     artnet->recordfile.close();
     artnet->recordEndTime = millis();
     Serial.printf("Record stopped framesartnet:%d framesrecorded:%d  lostsframes:%d duration:%ld ms\n", artnet->frameslues, artnet->frameslues, artnet->lostframes, artnet->recordEndTime - artnet->recordStartTime);
-
+    
     artnet->nbframeread = 0;
     artnet->frameslues = 0;
     artnet->lostframes = 0;

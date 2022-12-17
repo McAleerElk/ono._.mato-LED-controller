@@ -11,6 +11,13 @@ class Pixel {         // The class
     static void setup(void);
     static void display(void);
 
+    //for reconfiguring leds
+    static void clearLEDS();
+    static int StartUni;
+    static int TotalLedAmount;
+    static int S;
+    /**********************/
+
     //Called in OFF mode
     static void blackout(void);
 
@@ -22,6 +29,9 @@ class Pixel {         // The class
     static int Hue; //Hue 
     static int Sat; //Saturation
     static int Val; //Value
+    
+
+
 
 
 };

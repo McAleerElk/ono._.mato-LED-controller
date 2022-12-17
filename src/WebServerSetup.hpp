@@ -3,7 +3,7 @@
 #include <ESPmDNS.h>
 #include <WebServer.h>  // standard library
 #include "HTML_CSS_JS.h"   // .h file that stores html page code
-
+#include <ArduinoJson.h>
 //#include "Webserver.cpp"
 
 //Header files
@@ -35,10 +35,11 @@ class WebServerSetup {         // The class
     static void getRSSI();
     static void HandleClient();
     static void ProcessButtonLED();
+
+    static StaticJsonDocument<300> doc; 
+
     //static void UpdateSlider();
 };
-
-
 
 
 /*********** WebServer Functionsa ***********/

@@ -23,6 +23,13 @@ void Pixel::setup(void){
     FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
 }
 
+
+void Pixel::clearLEDS()
+{
+    //FastLED.clearData ();
+}
+
+
 void Pixel::display(void){
     FastLED.show();
 }
@@ -51,3 +58,18 @@ void Pixel::HSV()
     FastLED.show();
     FastLED.clear();
 }
+
+
+
+// If I can make doc globally available, I could simply index that and
+/*
+void Pixel::HSV()
+{
+    
+    FastLED.clear();
+    CHSV color = CHSV(doc["H"], doc["S"], doc["V"]);
+    fill_solid(leds, NUM_LEDS, color);
+    FastLED.show();
+    FastLED.clear();
+}
+*/
