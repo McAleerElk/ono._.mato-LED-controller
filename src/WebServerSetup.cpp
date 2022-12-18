@@ -51,11 +51,10 @@ IPAddress gateway(0,0,0,0);
 //doc for 3channels
 StaticJsonDocument<300> WebServerSetup::doc;  //For parsing incoming json objects
 
-//#define USE_STATIC_IP
+#define USE_STATIC_IP
+// This here wil change the behaviour o the library, if it doesn't get past MDNS:
+//  -> Just try to pull the eth and replug. 
 
-/************ From artnetStream *********  ********************  **********************  ***********************/
-
-/************  ********************  ********************  ********************  ********************  ************/
 
 /************ Functions ************/
 void WebServerSetup::setup_pins() //initialize Built-in LED
@@ -202,18 +201,31 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
    //DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);
  }
 */
+
+void SetMode(int mode){
+  Serial.print ("Ran SetMode");
+  WebServerSetup::MODE = mode; 
+
+  //Pref::SaveEEPROM(Pref::namespaceModeBoot,Pref::keyMODE,WebServerSetup::doc["V"]);
+}
+
 void ModeFunction() //(activated via .on call)
 {
 String modestr = server.arg("state"); //look for variable state 
-WebServerSetup::MODE = modestr.toInt(); // String to interger
-Serial.println("Mode = ");
-Serial.println(WebServerSetup::MODE);
 
-switch (WebServerSetup::MODE) {
+int MODEjson;  //Use for official decoupling 
+//Call setMode insted 
+
+MODEjson = modestr.toInt(); // String to interger
+Serial.println("Mode = ");
+Serial.println(MODEjson);
+
+switch (MODEjson) {
     case 0:
       {
          // set buffer to null before calling blackout... in order to 
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        SetMode(MODEjson); //setting global MODE
         Pixel::blackout();
         break;
       }
@@ -221,24 +233,28 @@ switch (WebServerSetup::MODE) {
       {
         //Art
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        SetMode(MODEjson); //setting global MODE
         break;
       }
     case 2:
       {
         //DMX
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        SetMode(MODEjson); //setting global MODE
         break;
       }
    case 3:
       {
         //Standalone 
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        SetMode(MODEjson); //setting global MODE
         break;
       }  
    case 4:
       {
         //Playback   
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        SetMode(MODEjson); //setting global MODE
         //SD_card::myFile.close();   // important?  Doesn't seem like it!!
         //SD_card::myFile=SD_MMC.open("/filename");
         break;
@@ -248,6 +264,7 @@ switch (WebServerSetup::MODE) {
         //Record
         ArtnetStream::startrecord(); 
         ArtnetStream::flag_recordedFile = 2;
+        SetMode(MODEjson); //setting global MODE
         break;
       }  
     } 
@@ -260,7 +277,6 @@ int ButtonEndRecording(int flag){
     flag = 1; 
     return flag;
   }
-
 }
 
 // code to send the main web page
@@ -379,11 +395,11 @@ int WebServerSetup::setup_wireless (int state)
   ETH.begin();
   delay(2000);
   
-  #ifdef USE_STATIC_CONFIG
+  #ifdef USE_STATIC_IP
   if (!ETH.config(loacal_ip, gateway, subnet)) {
     Serial.println("STA Failed to configure");
   }
-  #endif USE_STATIC_CONFIG
+  #endif USE_STATIC_IP
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
   }

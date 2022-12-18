@@ -35,6 +35,7 @@ class WebServerSetup {         // The class
     static void getRSSI();
     static void HandleClient();
     static void ProcessButtonLED();
+    static void SetMode(int mode);
 
     static StaticJsonDocument<300> doc; 
 

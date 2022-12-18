@@ -28,4 +28,4 @@ You should download a new sketch to your board
 immediately after running the above, or it will
  reformat the NVS partition every time it is powered 
  up.
-*/
+'''

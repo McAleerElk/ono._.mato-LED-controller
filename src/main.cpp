@@ -19,12 +19,9 @@
 int ServerState = 2;  // 0 = softAP //1 = wifi //Etherne = off
 int modeState = 0; 
 
-
-
 //
 uint32_t record_duration2=0;
 File myFile;
-
 
 //Timers
 uint32_t MODEdebug = 0; // Milliseconds. run through state machine once a second to print 
@@ -40,7 +37,9 @@ void setup() {
   WebServerSetup::setup_pins();  
   Pixel::setup();
   ArtnetStream::setup();
-  //disableCore0WDT(); //related to artnet¨
+  //disableCore0WDT(); //related to artnet ?? No I think actually webserver
+
+  Pref::Boot();   // Load preferences from EEPROM
 }
 
 void loop() {
@@ -88,12 +87,9 @@ switch (WebServerSetup::MODE) {
         break;
       }  
     } 
-
     if ((millis() - MODEdebug) >= 1000) 
     {
       MODEdebug = millis();
       Serial.print("CASE: "+ WebServerSetup::MODE);
-      //Print from preferences: 
-      //Pref::ReadEEPROM(Pref::namespaceHSV, Pref::keyH);
     }
   }
