@@ -11,33 +11,30 @@
 #define LOCAL_PASS "88713748"
 /*********** WebServer Variables ***********/
 //bool eth_connected = false;
-//int MODE = 0;  // 0 = off, 1 = artnet, 2 = DMX
-               // 3 = Standalone, 4 = playback, 5 = recording
 
-int WebServerSetup::MODE=0;
+int WebServerSetup::MODE=0;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
 bool WebServerSetup::eth_connected=false;
 
 int BitsA1 = 0; 
 float VoltsA0 = 0, VoltsA1 = 0;
 int FanSpeed = 0;
-signed int rssi;     //signal intensity variable
+signed int rssi;                               //signal intensity variable
 
 /*********** WebServer Button Variables ***********/
-bool WebServerSetup::ButtonLED = false;         // Formerly: LED0
-bool ButtonArtnet;              // Formerly: ArtnetWifiBool
+bool WebServerSetup::ButtonLED = false;       // Formerly: LED0
+bool ButtonArtnet;                            // Formerly: ArtnetWifiBool
 
 int FanRPM = 0;  
-const char* SSIDname;           //SSID name sent to webserver
-String LinkSpeed = "";
+String LinkSpeed = "";                        
 /*********** Timers ***********/
 uint32_t RSSIUpdate = 0;
 
 /************ Buffers ************/
-char XML[2048];               // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
-char buf[32];                 // buffer holder for char operations
+char XML[2048];                      // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
+char buf[32];                        // buffer holder for char operations
 
 /************ IP Configs ************/
-IPAddress Actual_IP;                    // variable for the IP reported when you connect to your homes intranet (during debug mode)
+IPAddress Actual_IP;                 // variable for the IP reported when you connect to your homes intranet (during debug mode)
 
 /************ Function declarations ************/
 int ButtonEndRecording(int flag);
@@ -51,10 +48,9 @@ IPAddress gateway(0,0,0,0);
 //doc for 3channels
 StaticJsonDocument<300> WebServerSetup::doc;  //For parsing incoming json objects
 
-#define USE_STATIC_IP
+//#define USE_STATIC_IP
 // This here wil change the behaviour o the library, if it doesn't get past MDNS:
 //  -> Just try to pull the eth and replug. 
-
 
 /************ Functions ************/
 void WebServerSetup::setup_pins() //initialize Built-in LED
@@ -196,17 +192,15 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   Serial.println(H);
   Serial.println(S);
   Serial.println(V);
-
   server.send(200, "text/plain", "0");
    //DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);
  }
 */
 
 void SetMode(int mode){
-  Serial.print ("Ran SetMode");
-  WebServerSetup::MODE = mode; 
-
-  //Pref::SaveEEPROM(Pref::namespaceModeBoot,Pref::keyMODE,WebServerSetup::doc["V"]);
+  Serial.print ("Ran SetMode - nada");
+  //WebServerSetup::MODE = mode; 
+    //Pref::SaveEEPROM(Pref::namespaceModeBoot,Pref::keyMODE,WebServerSetup::doc["V"]);
 }
 
 void ModeFunction() //(activated via .on call)
@@ -216,7 +210,7 @@ String modestr = server.arg("state"); //look for variable state
 int MODEjson;  //Use for official decoupling 
 //Call setMode insted 
 
-MODEjson = modestr.toInt(); // String to interger
+WebServerSetup::MODE = modestr.toInt(); // String to interger
 Serial.println("Mode = ");
 Serial.println(MODEjson);
 
