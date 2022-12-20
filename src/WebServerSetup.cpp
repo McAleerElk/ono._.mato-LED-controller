@@ -120,12 +120,12 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   Pixel::Sat = WebServerSetup::doc["S"];
   Pixel::Val = WebServerSetup::doc["V"];
 
-  /*
+  
   Serial.println("Updated Preferences: HSV");
   Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyH,WebServerSetup::doc["H"]);
   Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyS,WebServerSetup::doc["S"]);
   Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyV,WebServerSetup::doc["V"]);
-  */
+  
   
   Serial.println("HSV IS: ");
   Serial.println(Pixel::Hue);

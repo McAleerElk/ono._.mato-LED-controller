@@ -39,7 +39,7 @@ void setup() {
   ArtnetStream::setup();
   //disableCore0WDT(); //related to artnet ?? No I think actually webserver
 
-  //Pref::Boot();   // Load preferences from EEPROM  // must re-enable this in websever
+  Pref::Boot();   // Load preferences from EEPROM  // must re-enable this in websever
 }
 
 void loop() {
