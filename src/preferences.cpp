@@ -64,11 +64,13 @@ void Pref::Boot(){
   Pixel::Val = Pref::ReadEEPROM(Pref::namespaceHSV, Pref::keyV, lol);
   
   //Only set MODE if function is ON.
+  /*
   if (Pref::StoreMode == true){
       WebServerSetup::MODE = Pref::ReadEEPROM(Pref::namespaceModeBoot, Pref::keyMODE, lol);
   }else{
     WebServerSetup::MODE = 0; 
   }
-  //Serial.println("Saved to EEPROM");
+  */
+  Serial.println("READ rom EEPROM to variables");
 }
 

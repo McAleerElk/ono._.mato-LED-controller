@@ -12,7 +12,7 @@
 /*********** WebServer Variables ***********/
 //bool eth_connected = false;
 
-int WebServerSetup::MODE=0;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
+int WebServerSetup::MODE=2;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
 bool WebServerSetup::eth_connected=false;
 
 int BitsA1 = 0; 
@@ -30,7 +30,7 @@ String LinkSpeed = "";
 uint32_t RSSIUpdate = 0;
 
 /************ Buffers ************/
-char XML[2048];                      // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
+char XML[2048];   //used to be 2048                   // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
 char buf[32];                        // buffer holder for char operations
 
 /************ IP Configs ************/
@@ -48,7 +48,7 @@ IPAddress gateway(0,0,0,0);
 //doc for 3channels
 StaticJsonDocument<300> WebServerSetup::doc;  //For parsing incoming json objects
 
-//#define USE_STATIC_IP
+#define USE_STATIC_IP
 // This here wil change the behaviour o the library, if it doesn't get past MDNS:
 //  -> Just try to pull the eth and replug. 
 
@@ -78,10 +78,10 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   Serial.println("ButtonLED press");
   WebServerSetup::ButtonLED = !WebServerSetup::ButtonLED;
   digitalWrite(PIN_LED, WebServerSetup::ButtonLED); 
-    if (WebServerSetup::ButtonLED) 
-    {server.send(200, "text/plain", "1");} //Send web page
-    else 
-    {server.send(200, "text/plain", "0");} //Send web page
+  if (WebServerSetup::ButtonLED) 
+  {server.send(200, "text/plain", "1");} //Send web page
+  else 
+  {server.send(200, "text/plain", "0");} //Send web page
 }
 
  void Channel1()
@@ -120,11 +120,13 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   Pixel::Sat = WebServerSetup::doc["S"];
   Pixel::Val = WebServerSetup::doc["V"];
 
+  /*
   Serial.println("Updated Preferences: HSV");
   Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyH,WebServerSetup::doc["H"]);
   Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyS,WebServerSetup::doc["S"]);
   Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyV,WebServerSetup::doc["V"]);
-
+  */
+  
   Serial.println("HSV IS: ");
   Serial.println(Pixel::Hue);
   Serial.println(Pixel::Sat);
@@ -197,29 +199,25 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
  }
 */
 
+/*
 void SetMode(int mode){
   Serial.print ("Ran SetMode - nada");
   //WebServerSetup::MODE = mode; 
     //Pref::SaveEEPROM(Pref::namespaceModeBoot,Pref::keyMODE,WebServerSetup::doc["V"]);
-}
+} */
 
 void ModeFunction() //(activated via .on call)
 {
 String modestr = server.arg("state"); //look for variable state 
-
-int MODEjson;  //Use for official decoupling 
-//Call setMode insted 
-
 WebServerSetup::MODE = modestr.toInt(); // String to interger
 Serial.println("Mode = ");
-Serial.println(MODEjson);
+Serial.println(WebServerSetup::MODE);
 
-switch (MODEjson) {
+switch (WebServerSetup::MODE) {
     case 0:
       {
          // set buffer to null before calling blackout... in order to 
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        SetMode(MODEjson); //setting global MODE
         Pixel::blackout();
         break;
       }
@@ -227,28 +225,26 @@ switch (MODEjson) {
       {
         //Art
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        SetMode(MODEjson); //setting global MODE
         break;
       }
     case 2:
       {
         //DMX
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        SetMode(MODEjson); //setting global MODE
         break;
       }
    case 3:
       {
         //Standalone 
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        SetMode(MODEjson); //setting global MODE
         break;
       }  
    case 4:
       {
         //Playback   
+        //ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
         ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        SetMode(MODEjson); //setting global MODE
+        
         //SD_card::myFile.close();   // important?  Doesn't seem like it!!
         //SD_card::myFile=SD_MMC.open("/filename");
         break;
@@ -258,18 +254,28 @@ switch (MODEjson) {
         //Record
         ArtnetStream::startrecord(); 
         ArtnetStream::flag_recordedFile = 2;
-        SetMode(MODEjson); //setting global MODE
         break;
       }  
     } 
   server.send(200, "text/plain", modestr); //Send web page  // now send it back
 }
 
+
+// The logic must be that this ends recording if recording was going, and It then will have flag = 1 to show that theres a file. 
+// If file could be deleted, it would then be 0. 
+
 int ButtonEndRecording(int flag){
   if (flag == 2){
     ArtnetStream::endrecord();
     flag = 1; 
     return flag;
+  }
+    if (flag == 1){
+    flag = 1; 
+    return flag;
+  }else {
+    flag = 0;
+    return 0;
   }
 }
 
@@ -388,15 +394,15 @@ int WebServerSetup::setup_wireless (int state)
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
   delay(2000);
-  
-  #ifdef USE_STATIC_IP
+  /*
   if (!ETH.config(loacal_ip, gateway, subnet)) {
     Serial.println("STA Failed to configure");
-  }
-  #endif USE_STATIC_IP
+  }*/
+
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
   }
+  delay(2000);
   while (WebServerSetup::eth_connected == false){
     delay(1000);  //XX This here will fuck the entire system  && especially webserver!!!!
   }

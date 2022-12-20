@@ -21,6 +21,7 @@ int modeState = 0;
 
 //
 uint32_t record_duration2=0;
+File myFile;  // ??? This was deleted
 
 //Timers
 uint32_t MODEdebug = 0; // Milliseconds. run through state machine once a second to print 
@@ -30,7 +31,7 @@ void stateMachine();
 
 void setup() {
   Serial.begin(115200);
-  delay(500);
+  delay(2000);
   WebServerSetup::setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
   SD_card::setup_SD_MMC();
   WebServerSetup::setup_pins();  
@@ -38,7 +39,7 @@ void setup() {
   ArtnetStream::setup();
   //disableCore0WDT(); //related to artnet ?? No I think actually webserver
 
-  Pref::Boot();   // Load preferences from EEPROM
+  //Pref::Boot();   // Load preferences from EEPROM  // must re-enable this in websever
 }
 
 void loop() {
@@ -47,12 +48,13 @@ void loop() {
 }
 
 void stateMachine(){
+  
 switch (WebServerSetup::MODE) {
     case 0:
       {
         //Serial.println("CASE 0"); //Off¨
-        //Pixel::blackout();
-        Pixel::clearLEDS();
+        Pixel::blackout();
+        //Pixel::clearLEDS();
         break;
       }
     case 1:
@@ -85,10 +87,12 @@ switch (WebServerSetup::MODE) {
         ArtnetStream::record();
         break;
       }  
-    } 
+    }
+    
     if ((millis() - MODEdebug) >= 1000) 
     {
       MODEdebug = millis();
-      Serial.print("CASE: "+ WebServerSetup::MODE);
-    }
+      Serial.print("CASE: ");
+      Serial.print (WebServerSetup::MODE);
+    } 
   }

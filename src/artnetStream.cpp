@@ -5,7 +5,7 @@
 #include "SD_card.hpp"
 
 #define ARTNET_DEBUG
-//#define USE_CONFIG
+#define USE_CONFIG
 
 #include <ESPmDNS.h>
 
@@ -31,14 +31,15 @@ void ArtnetStream::displayfunction()
 }
 
 void ArtnetStream::setup() {
-
+  
   ArtnetStream::artnet.setFrameCallback(&displayfunction); //set the function that will be called back a frame has been received
   ArtnetStream::artnet.setframeRecordCallback(&recordfunction); //this is not mandatory
   ArtnetStream::artnet.setreadFromSDCallback(&afterSDread); //show FASTLED stuff
-
+  
   uint8_t* leds = Pixel::getHandle();
   ArtnetStream::artnet.setLedsBuffer(leds); //set the buffer to put the frame once a frame has been received
   ArtnetStream::artnet.begin(NUM_LEDS,UNIVERSE_SIZE); //configure artnet
+
 }
 
 void ArtnetStream::loop() {
@@ -67,20 +68,21 @@ void ArtnetStream::record(){
 }
 /*
 void ArtnetStream::record(){
-  if (!ArtnetStream::recordedFile){
+  if (!ArtnetStream::flag_recordedFile){
     //Just The Test // Write to function
     if (countRec < 400){
         ArtnetStream::artnet.readFrameRecord();
         countRec++;
     }if (countRec > 400){
       ArtnetStream::artnet.stopArtnetRecord();
-      ArtnetStream::recordedFile= true;
+      ArtnetStream::flag_recordedFile= true;
       Serial.print("Recording Done");
     }
   }
   //myFile.close();   // important?  Doesn't seem like it!!
 }
 */
+
 void ArtnetStream::playback(){
   if (!ArtnetStream::artnet.readNextFrameAndWait(SD_card::myFile))
   {

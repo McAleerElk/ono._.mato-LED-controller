@@ -1,8 +1,8 @@
 #include "FastLED.h"
 
 //The following has to be adapted to your specifications
-#define LED_WIDTH 140
-#define LED_HEIGHT 6
+#define LED_WIDTH 100
+#define LED_HEIGHT 1            // REMEMBER TO CORRECTLY CHANGE FASTLED DEFINITIONS
 #define NUM_LEDS LED_WIDTH*LED_HEIGHT
 
 class Pixel {         // The class
@@ -29,9 +29,5 @@ class Pixel {         // The class
     static unsigned char Hue; //Hue 
     static unsigned char Sat; //Saturation
     static unsigned char Val; //Value   // value between 0 and 255
-    
-
-
-
-
+  
 };
