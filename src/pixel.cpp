@@ -20,7 +20,7 @@ void Pixel::setup(void){
     FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);
     FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);
     FastLED.addLeds<WS2811, 32, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
-    FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*4, LED_WIDTH);       // 12 er en fucking killer    
+    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*4, LED_WIDTH);       // 12 er en fucking killer    
     //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
 }
 

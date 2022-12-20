@@ -12,7 +12,7 @@
 /*********** WebServer Variables ***********/
 //bool eth_connected = false;
 
-int WebServerSetup::MODE=2;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
+int WebServerSetup::MODE=1;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
 bool WebServerSetup::eth_connected=false;
 
 int BitsA1 = 0; 
@@ -394,10 +394,10 @@ int WebServerSetup::setup_wireless (int state)
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
   delay(2000);
-  /*
+  
   if (!ETH.config(loacal_ip, gateway, subnet)) {
     Serial.println("STA Failed to configure");
-  }*/
+  }
 
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
