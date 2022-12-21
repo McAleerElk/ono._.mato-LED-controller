@@ -21,7 +21,7 @@ int modeState = 0;
 
 //
 uint32_t record_duration2=0;
-File myFile;  // ??? This was deleted
+//File myFile;  // ??? This was deleted
 
 //Timers
 uint32_t MODEdebug = 0; // Milliseconds. run through state machine once a second to print 

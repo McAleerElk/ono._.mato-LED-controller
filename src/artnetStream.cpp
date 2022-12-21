@@ -1,7 +1,6 @@
 #include "artnetStream.hpp"
 #include "pixel.hpp"
 #include "WebServerSetup.hpp"
-//#include "WebServerSetup.hpp"
 #include "SD_card.hpp"
 
 #define ARTNET_DEBUG
@@ -9,7 +8,7 @@
 
 #include <ESPmDNS.h>
 
-int ArtnetStream::countRec; // for counting recording amounts.s.s. just for prototoype
+//int ArtnetStream::countRec; // for counting recording amounts.s.s. just for prototoype
 int ArtnetStream::flag_recordedFile = 0;
 
 //timers
@@ -56,6 +55,7 @@ void ArtnetStream::startrecord(){
     }else{
       Serial.print("NO SD CARD INSERTED");
       delay(5000); 
+      //print to WebServer
     }
 }
 
@@ -66,6 +66,7 @@ void ArtnetStream::endrecord(){
 void ArtnetStream::record(){
   artnet.readFrameRecord();
 }
+
 /*
 void ArtnetStream::record(){
   if (!ArtnetStream::flag_recordedFile){

@@ -12,7 +12,7 @@
 /*********** WebServer Variables ***********/
 //bool eth_connected = false;
 
-int WebServerSetup::MODE=1;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
+int WebServerSetup::MODE=0;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
 bool WebServerSetup::eth_connected=false;
 
 int BitsA1 = 0; 
@@ -209,75 +209,69 @@ void SetMode(int mode){
 void ModeFunction() //(activated via .on call)
 {
 String modestr = server.arg("state"); //look for variable state 
-WebServerSetup::MODE = modestr.toInt(); // String to interger
-Serial.println("Mode = ");
-Serial.println(WebServerSetup::MODE);
+int modeInt = modestr.toInt(); // String to interger
 
-switch (WebServerSetup::MODE) {
+  if (ArtnetStream::flag_recordedFile == 2 )  // If recording is happening...
+  {                                           //  we stop it before changing modes
+    WebServerSetup::MODE = 0;                 // Set mode to 0 so no more frames are recorded
+    ArtnetStream::endrecord();
+    ArtnetStream::flag_recordedFile = 1;
+    SD_card::myFile.close();   
+  }
+
+
+switch (modeInt) {
     case 0:
       {
          // set buffer to null before calling blackout... in order to 
-        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        
         Pixel::blackout();
         break;
       }
     case 1:
       {
         //Art
-        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        
         break;
       }
     case 2:
       {
         //DMX
-        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+        //Pixel::blueout();
         break;
       }
    case 3:
       {
         //Standalone 
-        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
+       
         break;
       }  
    case 4:
       {
-        //Playback   
-        //ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        ArtnetStream::flag_recordedFile = ButtonEndRecording(ArtnetStream::flag_recordedFile);
-        
-        //SD_card::myFile.close();   // important?  Doesn't seem like it!!
-        //SD_card::myFile=SD_MMC.open("/filename");
+        //Playback  
+           SD_card::myFile=SD_MMC.open("/filename");
+
         break;
       } 
    case 5:
       {
         //Record
-        ArtnetStream::startrecord(); 
         ArtnetStream::flag_recordedFile = 2;
+        ArtnetStream::startrecord(); 
         break;
       }  
     } 
+
+  WebServerSetup::MODE = modeInt;
+  Serial.println("Mode = "); Serial.println(WebServerSetup::MODE);
+
+
   server.send(200, "text/plain", modestr); //Send web page  // now send it back
 }
 
 
 // The logic must be that this ends recording if recording was going, and It then will have flag = 1 to show that theres a file. 
 // If file could be deleted, it would then be 0. 
-
-int ButtonEndRecording(int flag){
-  if (flag == 2){
-    ArtnetStream::endrecord();
-    flag = 1; 
-    return flag;
-  }
-    if (flag == 1){
-    flag = 1; 
-    return flag;
-  }else {
-    flag = 0;
-    return 0;
-  }
-}
 
 // code to send the main web page
 void SendWebsite() 
