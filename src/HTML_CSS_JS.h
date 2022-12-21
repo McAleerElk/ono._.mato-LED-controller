@@ -183,7 +183,31 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     }
   
     .btn {
-      background-color: #444444;
+      background-color: #000000;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      margin: 4px 2px;
+      cursor: pointer;
+    }
+    .btnserious {
+      background-color: #660000;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      margin: 4px 2px;
+      cursor: pointer;
+    }
+    .btngood {
+      background-color: #274E13;
       border: none;
       color: white;
       padding: 10px 20px;
@@ -236,8 +260,74 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       </div>
     </header>
 
+    <main class="container" style="margin-top:70px">
+      <div class="category">Ethernet</div>
+      <!br>
+      <div style="border-radius: 10px !important;">
+      <table style="width:50%">
+      <colgroup>
+        <col span="1" style="background-color:rgb(230,230,230); width: 20%; color:#000000 ;">
+        <col span="1" style="background-color:rgb(200,200,200); width: 25%; color:#000000 ;">
+      </colgroup>
+        <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
+        <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
+      <tr>
+        <th colspan="1"><div class="heading">IP address</div></th>
+        <th colspan="1"><div class="heading">Subnet mask</div></th>
+      </tr>
+      <tr>
+        <td><div class="bodytext"><span id="IP0"></span>.<span id="IP1"></span>.<span id="IP2"></span>.<span id="IP3"></span></div></td>
+        <td><div class="bodytext">255.255.0.0</div></td>
+      </table>
     <header>
-      <main class="container" style="margin-top:70px">
+      <main class="container" style="margin-top:5px">
+        <div class="category">Configure IP</div>
+        <form class="bodytext" onSubmit = "event.preventDefault(); IP_CONFIG(this);">
+          <span id="IP0_config"></span>.<span id="IP1_config"></span>.
+          <input type = "text" class="bodytext" input size="3" name = "IP3" placeholder="000"/>
+          <input type = "text" class="bodytext" input size="3" name = "IP4" placeholder="000"/>
+          <input type="submit" button class="btn" value="Save IP preferences">
+        </form>
+      <br>
+      <td><div class="bodytext">Reboot with </div></td>
+      <button type="button" class = "btnserious" id = "rebootIP" onclick="rebootIP()">New IP</button>
+      <div class="bodytext"></div>
+      <button type="button" class = "btngood" id = "defaultIP" onclick="defaultIP()">Default IP</button>
+      <div class="bodytext"></div>
+
+    </header>
+
+    <div class="category">Mode</div>
+    <div>
+      <button class="btn" onclick="send(0)">OFF        </button>
+      <button class="btn" onclick="send(1)">Artnet     </button>
+      <button class="btn" onclick="send(2)">DMX        </button>
+      <button class="btn" onclick="send(3)">Standalone </button>
+      <button class="btn" onclick="send(4)">Playback   </button>
+      <button class="btn" onclick="send(5)">Recording    </button>
+    </div>
+
+    <header>
+       <main class="container" style="margin-top:10px">
+        <div class="category">Standalone HSV</div>  
+    </header>
+    <div class="bodytext">Hue: <span id="HueRange"></span></div>
+    <br>
+    <input type="range" class="fanrpmslider" min="0" max="255" value = "0" width = "0%" oninput="SliderH(this.value)"/>
+    <br>
+    <div class="bodytext">Saturation: <span id="SatRange"></span></div>
+    <br>
+    <input type="range" class="fanrpmslider" min="0" max="255" value = "0" width = "0%" oninput="SliderS(this.value)"/>
+    <br>
+    <div class="bodytext">Intensity: <span id="ValRange"></span></div>
+    <br>
+    <input type="range" class="fanrpmslider" min="0" max="255" value = "0" width = "0%" oninput="SliderV(this.value)"/>
+    <br>
+    <button type="button" class = "btn" id = "saveHSV" onclick="SaveHSV()">Save HSV preferences</button>
+    <div class="bodytext"></div>
+
+    <header>
+      <main class="container" style="margin-top:10px">
         <div class="category">Configure Art-net</div>
     <form onSubmit = "event.preventDefault(); formToJson(this);">
         <label class="label">Start universe</label>
@@ -252,85 +342,11 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     </form>
  </header>
     
-
-    <header>
-      <main class="container" style="margin-top:10px">
-        <div class="category">Standalone HSV</div>
-    <form onSubmit = "event.preventDefault(); HSV_ALL(this);">
-        <label class="label">Hue</label>
-        <input type = "text" name = "H" placeholder="[0 - 255]"/>
-         <input type="submit" value="Submit">
-        <br/>
-        <label class="label">Saturation</label>
-        <input type = "text" name = "S" placeholder="[0 - 255]"/>
-        <br/>
-        <label class="label">Value</label>
-        <input type = "text" name = "V" placeholder="[0 - 255]"/>
-        <br/>
-       
-    </form>
-    </header>
-
-    <header>
-      <main class="container" style="margin-top:10px">
-        <div class="category">Configure IP</div>
-    <form onSubmit = "event.preventDefault(); IP_CONFIG(this);">
-        <input type = "text" name = "IP1" placeholder="000"/>
-        <input type = "text" name = "IP2" placeholder="000"/>
-        <input type = "text" name = "IP3" placeholder="000"/>
-        <input type = "text" name = "IP4" placeholder="000"/>
-        <input type="submit" value="Submit">
-    </form>
-      </header>
-
-    <main class="container" style="margin-top:10px">
-      <div class="category">Ethernet</div>
-      <!br>
-      <div style="border-radius: 10px !important;">
-      <table style="width:50%">
-      <colgroup>
-        <col span="1" style="background-color:rgb(230,230,230); width: 20%; color:#000000 ;">
-        <col span="1" style="background-color:rgb(200,200,200); width: 25%; color:#000000 ;">
-        <col span="1" style="background-color:rgb(180,180,180); width: 25%; color:#000000 ;">
-      </colgroup>
-      <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
-      <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
-      <col span="2"style="background-color:rgb(0,0,0); color:#FFFFFF">
-      <tr>
-        <th colspan="1"><div class="heading">SSID</div></th>
-        <th colspan="1"><div class="heading">IP</div></th>
-        <th colspan="1"><div class="heading">Signal (dBm)</div></th>
-      </tr>
-      <tr>
-        <td><div class="bodytext"><span id="SSID"></span></div></td>
-        <td><div class="bodytext"><span id="IP0"></span>.<span id="IP1"></span>.<span id="IP2"></span>.<span id="IP3"></span></div></td>
-        <td><div class="tabledata" id = "rssi"></div></td>
-      </table>
-      <br>
-      
-    <div class="category">Controls</div>
-    <button type="button" class = "btn" id = "btn0" onclick="ButtonPress0()">Toggle</button>
-    <div class="bodytext">LED </div>
+    <div class="category">Other controls</div>
+    <button type="button" class = "btn" id = "btn0" onclick="ButtonBuiltIn()">Toggle</button>
+    <div class="bodytext">Built-in LED</div>
     </div>
-    <br>
-       <br>
-    <div class="bodytext">MODE: <span id="displaymode"></span></div>
-    <br>
-    <div>
-      <button class="btn" onclick="send(0)">OFF        </button>
-      <button class="btn" onclick="send(1)">Artnet     </button>
-      <button class="btn" onclick="send(2)">DMX        </button>
-      <button class="btn" onclick="send(3)">Standalone </button>
-      <button class="btn" onclick="send(4)">Playback   </button>
-      <button class="btn" onclick="send(5)">Recording    </button>
-    </div>
-    <br>
-    <br>
-    <div class="bodytext">Fan Speed Control (RPM: <span id="fanrpm"></span>)</div>
-    <br>
-    <input type="range" class="fanrpmslider" min="0" max="255" value = "0" width = "0%" oninput="UpdateSlider(this.value)"/>
-    <br>
-    <br>
+    
   </main>
   <footer div class="foot" id = "temp" >Hackstage - Art-net  </div></footer>
   
@@ -350,7 +366,8 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       return xmlHttp;
     }
 
-    function ButtonPress0() {
+    //Button LED
+    function ButtonBuiltIn() {
     var xhttp = new XMLHttpRequest(); 
     var message;
 
@@ -361,6 +378,20 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       }
       }
       xhttp.open("PUT", "BUTTON_0", false);
+      xhttp.send();
+    }
+    
+   function SaveHSV() {
+    var xhttp = new XMLHttpRequest(); 
+    var message;
+
+    xhttp.onreadystatechange = function() {
+      if (this.readyState == 4 && this.status == 200) {
+        message = this.responseText;
+        // update some HTML data
+      }
+      }
+      xhttp.open("PUT", "HSV", false);
       xhttp.send();
     }
     
@@ -380,30 +411,16 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     }
 
 
-    function HSV_ALL(form){
-      var H = parseInt(form.H.value);   
-      var S = parseInt(form.S.value);
-      var V = parseInt(form.V.value);
-      var jsonFormInfo = JSON.stringify({
-          H:H, 
-          S:S,
-          V:V
-      });
-      var xhttp = new XMLHttpRequest();
-      xhttp.open("GET", "HSV?message="+jsonFormInfo, false);
-      xhttp.send();
-    }
-    
-
+  
     function IP_CONFIG(form){
-      var IP1 = parseInt(form.IP1.value); //Parse Int will ignore any spaces 
-      var IP2 =parseInt(form.IP2.value);  //Parse Int will ignore any spaces 
+      //var IP1 = parseInt(form.IP1.value); //Parse Int will ignore any spaces 
+      //var IP2 =parseInt(form.IP2.value);  //Parse Int will ignore any spaces 
       var IP3 = parseInt(form.IP3.value); //Parse Int will ignore any spaces 
       var IP4 = parseInt(form.IP4.value); //Parse Int will ignore any spaces 
 
       var jsonFormInfo = JSON.stringify({
-          IP1:IP1, 
-          IP2:IP2,
+          //IP1:IP1, 
+          //IP2:IP2,
           IP3:IP3,
           IP4:IP4
       });
@@ -425,15 +442,39 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       xhttp.send();
 }
 
-    function UpdateSlider(value) {
+    function SliderH(value) {
       var xhttp = new XMLHttpRequest();
       xhttp.onreadystatechange = function() {
         if (this.readyState == 4 && this.status == 200) {
           // update the web based on reply from  ESP
-          document.getElementById("fanrpm").innerHTML=this.responseText;
+          document.getElementById("HueRange").innerHTML=this.responseText;
         }
       }
-      xhttp.open("PUT", "UPDATE_SLIDER?VALUE="+value, true);
+      xhttp.open("PUT", "UPDATE_SLIDER1?VALUE="+value, true);
+      xhttp.send();
+    }
+
+    function SliderS(value) {
+      var xhttp = new XMLHttpRequest();
+      xhttp.onreadystatechange = function() {
+        if (this.readyState == 4 && this.status == 200) {
+          // update the web based on reply from  ESP
+          document.getElementById("SatRange").innerHTML=this.responseText;
+        }
+      }
+      xhttp.open("PUT", "UPDATE_SLIDER2?VALUE="+value, true);
+      xhttp.send();
+    }
+
+    function SliderV(value) {
+      var xhttp = new XMLHttpRequest();
+      xhttp.onreadystatechange = function() {
+        if (this.readyState == 4 && this.status == 200) {
+          // update the web based on reply from  ESP
+          document.getElementById("ValRange").innerHTML=this.responseText;
+        }
+      }
+      xhttp.open("PUT", "UPDATE_SLIDER3?VALUE="+value, true);
       xhttp.send();
     }
 
@@ -456,6 +497,15 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       document.getElementById("date").innerHTML = dt.toLocaleDateString();
 
       //IP
+      xmldoc = xmlResponse.getElementsByTagName("IP0_config");
+      message = xmldoc[0].firstChild.nodeValue;
+      document.getElementById("IP0_config").innerHTML=message;
+      
+      xmldoc = xmlResponse.getElementsByTagName("IP1_config");
+      message = xmldoc[0].firstChild.nodeValue;
+      document.getElementById("IP1_config").innerHTML=message;
+      
+
       xmldoc = xmlResponse.getElementsByTagName("IP0");
       message = xmldoc[0].firstChild.nodeValue;
       document.getElementById("IP0").innerHTML=message;
@@ -497,14 +547,14 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     
       xmldoc = xmlResponse.getElementsByTagName("LED");
       message = xmldoc[0].firstChild.nodeValue;
-  
+
       if (message == 0){
         document.getElementById("btn0").innerHTML="Turn ON";
       }
       else{
         document.getElementById("btn0").innerHTML="Turn OFF";
       }
-         
+        
       xmldoc = xmlResponse.getElementsByTagName("SWITCH");
       message = xmldoc[0].firstChild.nodeValue;
       document.getElementById("switch").style.backgroundColor="rgb(180,180,180)";

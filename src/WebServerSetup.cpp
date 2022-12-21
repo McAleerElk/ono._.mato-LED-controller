@@ -59,19 +59,44 @@ void WebServerSetup::setup_pins() //initialize Built-in LED
   digitalWrite(PIN_LED, WebServerSetup::ButtonLED);
 }
 
-void UpdateSlider() // Slider 
+void SliderH() // Slider 
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
   FanSpeed = t_state.toInt();
+  Pixel::Hue  = FanSpeed;
   Serial.print("UpdateSlider"); Serial.println(FanSpeed);
-  ledcWrite(0, FanSpeed);
-  FanRPM = map(FanSpeed, 0, 255, 0, 2400);
   strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
-  sprintf(buf, "%d", FanRPM);           // %d is signed interger
+  sprintf(buf, "%d", FanSpeed);           // %d is signed interger
   sprintf(buf, buf);
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
+
+void SliderS() // Slider 
+{
+  String t_state = server.arg("VALUE");
+  // conver the string sent from the web page to an int
+  FanSpeed = t_state.toInt();
+  Pixel::Sat  = FanSpeed;
+  Serial.print("UpdateSlider"); Serial.println(FanSpeed);
+  strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
+  sprintf(buf, "%d", FanSpeed);           // %d is signed interger
+  sprintf(buf, buf);
+  server.send(200, "text/plain", buf); //Send web page  // now send it back
+}
+void SliderV() // Slider 
+{
+  String t_state = server.arg("VALUE");
+  // conver the string sent from the web page to an int
+  FanSpeed = t_state.toInt();
+  Pixel::Val  = FanSpeed;
+  Serial.print("UpdateSlider"); Serial.println(FanSpeed);
+  strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
+  sprintf(buf, "%d", FanSpeed);           // %d is signed interger
+  sprintf(buf, buf);
+  server.send(200, "text/plain", buf); //Send web page  // now send it back
+}
+
 
 void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webserver)
 {
@@ -109,31 +134,16 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
  {
   String jsonstr  = server.arg("message"); //look for variable state 
   
-  DeserializationError error = deserializeJson(WebServerSetup::doc, jsonstr);
-  if (error) {  // Test if parsing succeeds.
-    Serial.print(F("deserializeJson() failed: "));
-    Serial.println(error.c_str());
-    return;
-  }
-  Serial.println("Updated HSV global varialbles");
-  Pixel::Hue = WebServerSetup::doc["H"];
-  Pixel::Sat = WebServerSetup::doc["S"];
-  Pixel::Val = WebServerSetup::doc["V"];
-
-  
   Serial.println("Updated Preferences: HSV");
-  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyH,WebServerSetup::doc["H"]);
-  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyS,WebServerSetup::doc["S"]);
-  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyV,WebServerSetup::doc["V"]);
-  
+  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyH,Pixel::Hue);
+  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyS,Pixel::Sat);
+  Pref::SaveEEPROM(Pref::namespaceHSV,Pref::keyV,Pixel::Val);
   
   Serial.println("HSV IS: ");
   Serial.println(Pixel::Hue);
   Serial.println(Pixel::Sat);
   Serial.println(Pixel::Val);
-  
   server.send(200, "text/plain", "0");
-   /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
  }
   void IP_CONFIG()
  {
@@ -145,18 +155,18 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
     Serial.println(error.c_str());
     return;
   }
-  int IP1 = WebServerSetup::doc["IP1"];
-  int IP2 = WebServerSetup::doc["IP2"];
+  //int IP1 = WebServerSetup::doc["IP1"];
+  //int IP2 = WebServerSetup::doc["IP2"];
   int IP3 = WebServerSetup::doc["IP3"];
   int IP4 = WebServerSetup::doc["IP4"];
 
-  if (IP1 <= 255 && IP2 <= 255 && IP3 <= 255 && IP4 <= 255 )
+  if (IP3 <= 255 && IP4 <= 255 )
   {
-      if (0 <= IP1 && 0 <= IP2 && 0 <= IP3 && 0 <= IP4 ){
+      if (0 <= IP3 && 0 <= IP4 ){
         Serial.println("You've got a correct IP address sir");
         Serial.println("IP IS: ");
-        Serial.println(IP1);
-        Serial.println(IP2);
+        Serial.println(Actual_IP[0]);
+        Serial.println(Actual_IP[1]);
         Serial.println(IP3);
         Serial.println(IP4);
       }else
@@ -287,17 +297,18 @@ void SendXML()
   strcpy(XML, "<?xml version = '1.0'?>\n<Data>\n");
 
   /************ Append variables to XML ************/
-  sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
+  sprintf(buf, "<IP0_config>%d</IP0_config>\n", Actual_IP[0]);
+  strcat(XML, buf);
+  sprintf(buf, "<IP1_config>%d</IP1_config>\n", Actual_IP[1]);
+  strcat(XML, buf);
+    sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
   strcat(XML, buf);
   sprintf(buf, "<IP1>%d</IP1>\n", Actual_IP[1]);
   strcat(XML, buf);
   sprintf(buf, "<IP2>%d</IP2>\n", Actual_IP[2]);
   strcat(XML, buf);
   sprintf(buf, "<IP3>%d</IP3>\n", Actual_IP[3]);
-  strcat(XML, buf);
-  sprintf(buf, "<SPEED>%s</SPEED>\n", LinkSpeed); 
-  strcat(XML, buf);
-  sprintf(buf, "<RSSI>%d</RSSI>\n", rssi);
+
   strcat(XML, buf);
   sprintf(buf, "<V0>%d.%d</V0>\n", (int) (VoltsA0), abs((int) (VoltsA0 * 10)  - ((int) (VoltsA0) * 10)));
   strcat(XML, buf);
@@ -403,7 +414,9 @@ int WebServerSetup::setup_wireless (int state)
   state = 2;
   server.on("/", SendWebsite);
   server.on("/xml", SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
-  server.on("/UPDATE_SLIDER", UpdateSlider);    // execute the .on call which triggers a function
+  server.on("/UPDATE_SLIDER1", SliderH);    // execute the .on call which triggers a function
+  server.on("/UPDATE_SLIDER2", SliderS); 
+  server.on("/UPDATE_SLIDER3", SliderV); 
   server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
   server.on("/led_set", ModeFunction);          //indian
   server.on("/channel1", Channel1);   
