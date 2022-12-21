@@ -1,8 +1,8 @@
 #include "FastLED.h"
 
 //The following has to be adapted to your specifications
-#define LED_WIDTH 64
-#define LED_HEIGHT 4         // REMEMBER TO CORRECTLY CHANGE FASTLED DEFINITIONS
+#define LED_WIDTH 96//64
+#define LED_HEIGHT 8         // REMEMBER TO CORRECTLY CHANGE FASTLED DEFINITIONS
 #define NUM_LEDS LED_WIDTH*LED_HEIGHT
 
 class Pixel {         // The class

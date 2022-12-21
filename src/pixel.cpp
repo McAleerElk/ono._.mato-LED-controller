@@ -14,14 +14,17 @@ uint8_t * Pixel::getHandle(void){
     return (uint8_t*) leds;
 }
 
-// DEFINE WIDTH CORRECTLY         // 4 & 13 seem totally safe  .... how about 16? 
+// DEFINE WIDTH CORRECTLY         
 void Pixel::setup(void){
-    FastLED.addLeds<WS2811, 4, GRB>((CRGB*)leds, LED_WIDTH);
-    FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);
-    FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);
-    FastLED.addLeds<WS2811, 32, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
-    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*4, LED_WIDTH);       // 12 er en fucking killer    
-    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
+    FastLED.addLeds<WS2811, 2, GRB>((CRGB*)leds, LED_WIDTH);
+    FastLED.addLeds<WS2811, 4, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);
+    FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);
+    FastLED.addLeds<WS2811, 14, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
+    FastLED.addLeds<WS2811, 15, GRB>((CRGB*)leds, LED_WIDTH*4, LED_WIDTH);
+    FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
+    FastLED.addLeds<WS2811, 32, GRB>((CRGB*)leds, LED_WIDTH*6, LED_WIDTH);
+    FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*7, LED_WIDTH);       // 12 er en fucking killer    
+    
 }
 
 

@@ -286,7 +286,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
           <span id="IP0_config"></span>.<span id="IP1_config"></span>.
           <input type = "text" class="bodytext" input size="3" name = "IP3" placeholder="000"/>
           <input type = "text" class="bodytext" input size="3" name = "IP4" placeholder="000"/>
-          <input type="submit" button class="btn" value="Save IP preferences">
+          <br><input type="submit" button class="btn" value="Save IP preferences">
         </form>
       <br>
       <td><div class="bodytext">Reboot with </div></td>
