@@ -33,6 +33,9 @@ class Pref{       // The class
     static const char* keyIP3;  // uses glo var IP3 
     static const char* keyIP4;  // uses glo var IP4 
     static void BootIP();
+    static const char* BoolIP;    // if == 1  boot with NEW IP
+                                // if == 2  boot with DEFAULT IP  
+    static bool BootBool;       // If true, ESP will boot with IP from EEPROM
 
     // NOTE: currently EEPROM is rewritten for EVERY 
     // change. Ideally, this is changed to a seperate  

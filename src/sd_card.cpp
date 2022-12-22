@@ -14,27 +14,29 @@ void SD_card::setup_SD_MMC(){
     if(!SD_MMC.begin()){
         #ifdef DEBUG
         Serial.println("Card Mount Failed");
-        #endif DEBUG
+        #endif 
         SD_card::sd_card_present=false;
     }
     else
     {
         #ifdef DEBUG
         Serial.print("SD_MMC.begin() = true");
-        #endif DEBUG
+        #endif 
         uint8_t cardType = SD_MMC.cardType();
         if(cardType == CARD_NONE){
             #ifdef DEBUG    
             Serial.println("No SD card attached");
-            #endif DEBUG
+            #endif
             SD_card::sd_card_present=false;
         }
         else
         {
             #ifdef DEBUG
-            Serial.println("SD card attached of type: ");
+            Serial.print("SD card attached of type: ");
+            Serial.print(cardType);
+            Serial.println();
             #endif
-            Serial.println(cardType);
+            
             SD_card::sd_card_present=true;
         }
     }

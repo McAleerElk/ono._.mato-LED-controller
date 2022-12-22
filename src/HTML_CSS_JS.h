@@ -388,6 +388,35 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       xhttp.send();
     }
     
+
+    function rebootIP() {
+    var xhttp = new XMLHttpRequest(); 
+    var message;
+
+    xhttp.onreadystatechange = function() {
+      if (this.readyState == 4 && this.status == 200) {
+        message = this.responseText;
+        // update some HTML data
+      }
+      }
+      xhttp.open("PUT", "IPBOOT", false);
+      xhttp.send();
+    }
+
+    function defaultIP() {
+    var xhttp = new XMLHttpRequest(); 
+    var message;
+    xhttp.onreadystatechange = function() {
+      if (this.readyState == 4 && this.status == 200) {
+        message = this.responseText;
+        // update some HTML data
+      }
+      }
+      xhttp.open("PUT", "DefaultBOOT", false);
+      xhttp.send();
+    }
+    
+    
    function SaveHSV() {
     var xhttp = new XMLHttpRequest(); 
     var message;
@@ -413,7 +442,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
           uni:uni
         });
       var xhttp = new XMLHttpRequest();
-      xhttp.open("GET", "channel1?message="+jsonFormInfo, false);
+      xhttp.open("GET", "artnet_config?message="+jsonFormInfo, false);
       xhttp.send();
     }
 

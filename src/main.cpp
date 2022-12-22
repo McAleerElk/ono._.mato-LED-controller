@@ -37,9 +37,9 @@ void setup() {
   WebServerSetup::setup_pins();  
   Pixel::setup();
   ArtnetStream::setup();
-  //disableCore0WDT(); //related to artnet ?? No I think actually webserver
+  //disableCore0WDT();      //related to artnet ?? No I think actually webserver
 
-  Pref::BootHSV();   // Load preferences from EEPROM  // must re-enable this in websever
+  Pref::BootHSV();           // Load preferences from EEPROM  
 }
 
 void loop() {

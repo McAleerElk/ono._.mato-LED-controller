@@ -28,7 +28,7 @@ WebServer server(80);                   // Creating server
 
 IPAddress Actual_IP;                    // read from: ETH.localIP()
 
-IPAddress local_ip(169, 254, 1, 110);   // Static boot config 
+IPAddress local_ip(169, 254, 1, 110);   // DEFAULT boot config 
 IPAddress subnet(255, 255, 0, 0); 
 IPAddress gateway(0,0,0,0);
 
@@ -114,7 +114,7 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   {server.send(200, "text/plain", "0");} //Send web page
 }
 
- void Channel1()
+ void ArtnetConfig()
  {
   String jsonstr  = server.arg("message"); //look for variable state 
   DeserializationError error = deserializeJson(WebServerSetup::doc, jsonstr);
@@ -155,7 +155,7 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
  //They're checked if 8bit no. and written to EEPROM
  //They're checked if 8bit no. and written to EEPROM. 
  //A response is sent to Server 
-  void IP_CONFIG()
+  void IPConfig()
  {
   String jsonstr  = server.arg("message"); //look for variable state 
   DeserializationError error = deserializeJson(WebServerSetup::doc, jsonstr);
@@ -195,6 +195,22 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
     Serial.println("Not an IP");
   }
   server.send(200, "text/plain", "0");
+ }
+
+//function sets EEPROM data to reboot mode
+void IPBoot()
+ {
+  String jsonstr  = server.arg("message"); //look for variable state 
+  Pref::SaveEEPROM(Pref::namespaceIP,Pref::BoolIP,1);   
+  server.send(200, "text/plain", "0");
+  ESP.restart();
+ }
+
+void DefaultBoot()
+ {
+  String jsonstr  = server.arg("message"); //look for variable state 
+  server.send(200, "text/plain", "0");
+  ESP.restart();
  }
 
 /*
@@ -410,9 +426,40 @@ int WebServerSetup::setup_wireless (int state)
   ETH.begin();
   delay(2000);
   
-  if (!ETH.config(local_ip, gateway, subnet)) {
-    Serial.println("STA Failed to configure");
+
+  /********   Booting IP   **********/
+  uint8_t  lol = 0;  // does litterally nothing?!
+  if (1 == Pref::ReadEEPROM(Pref::namespaceIP, Pref::BoolIP, lol))
+  {
+      Serial.println("NEW IP: ");
+      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP1, lol));
+      Serial.println(".");
+      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP2, lol));
+      Serial.println(".");
+      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP3, lol));
+      Serial.println(".");
+      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP4, lol));
+
+      Serial.println();
+      IPAddress local_ip(
+      Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP1, lol), 
+      Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP2, lol), 
+      Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP3, lol), 
+      Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP4, lol));
+      if (!ETH.config(local_ip, gateway, subnet)) {
+        Serial.println("STA Failed to configure");}
+  }else
+  {
+      Serial.println("DEFAULT IP");
+      Serial.println();
+      if (!ETH.config(local_ip, gateway, subnet)) {
+        Serial.println("STA Failed to configure");}
+      
   }
+  
+  Pref::SaveEEPROM(Pref::namespaceIP,Pref::BoolIP, 0);        // return boot state to DEFAULT no matter what...
+  /********   Booting IP END  ******/
+
 
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
@@ -422,16 +469,18 @@ int WebServerSetup::setup_wireless (int state)
     delay(1000);  //XX This here will fuck the entire system  && especially webserver!!!!
   }
   state = 2;
-  server.on("/", SendWebsite);
-  server.on("/xml", SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
-  server.on("/UPDATE_SLIDER1", SliderH);    // execute the .on call which triggers a function
-  server.on("/UPDATE_SLIDER2", SliderS); 
-  server.on("/UPDATE_SLIDER3", SliderV); 
-  server.on("/BUTTON_0", ProcessButtonLED);     // a function accordingly
-  server.on("/led_set", ModeFunction);          //indian
-  server.on("/channel1", Channel1);   
-  server.on("/HSV", HSVjson);   
-  server.on("/IPCONFIG", IP_CONFIG);   
+  server.on("/",                  SendWebsite);
+  server.on("/xml",               SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
+  server.on("/UPDATE_SLIDER1",    SliderH);    // execute the .on call which triggers a function
+  server.on("/UPDATE_SLIDER2",    SliderS); 
+  server.on("/UPDATE_SLIDER3",    SliderV); 
+  server.on("/BUTTON_0",          ProcessButtonLED);     // a function accordingly
+  server.on("/led_set",           ModeFunction);          //indian
+  server.on("/artnet_config",     ArtnetConfig);   
+  server.on("/HSV",               HSVjson);   
+  server.on("/IPCONFIG",          IPConfig);   
+  server.on("/IPBOOT",            IPBoot);  
+  server.on("/DefaultBOOT",       DefaultBoot);   
   
   //Start server
   server.begin();                               // finally begin the server
