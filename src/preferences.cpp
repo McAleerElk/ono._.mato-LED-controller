@@ -73,6 +73,3 @@ void Pref::BootHSV(){
   Serial.println("Booted with HSV preferences");
   Serial.println();
 }
-
-// Will boot from New IP - only if pressed via webbrowser. 
-// Otherwise it will boot with default IP address to avoid ***loosing the device***.

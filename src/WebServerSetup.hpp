@@ -1,23 +1,12 @@
 
 #include <ETH.h>
 #include <ESPmDNS.h>
-#include <WebServer.h>  // standard library
+#include <WebServer.h>  
 #include "HTML_CSS_JS.h"   // .h file that stores html page code
 #include <ArduinoJson.h>
-//#include "Webserver.cpp"
-
-//Header files
-//#include <artnet_task.h>
-//#include <sd_card.hpp>
-#define PIN_LED 33  
 
 /*********** Pin definition ***********/
-
-/*********** Network credentials ***********/
-
-
-//The following has to be adapted to your specifications
-
+#define PIN_LED 33  
 
 class WebServerSetup {         // The class
   public:             // Access specifier
@@ -52,17 +41,3 @@ class WebServerSetup {         // The class
     static uint8_t route4;
 
 };
-
-
-/*********** WebServer Functionsa ***********/
-//int setup_wireless(int state);
-//void setup_pins();
-//void getRSSI();
-//void HandleClient();
-//void Art();
-//void Artnetloop();
-/*********** WebServer Variables ***********/
-//extern bool ButtonArtnet;
-//extern bool ButtonLED;
-//extern int MODE;
-

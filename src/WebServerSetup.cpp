@@ -6,24 +6,29 @@
 #include <ArtnetESP32.h>
 #include "preferences.hpp"
 
-//Global variables:
-int WebServerSetup::MODE=0;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
+//Global variables
+int WebServerSetup::MODE=0;           // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = record
 bool WebServerSetup::eth_connected=false;
-int BitsA1 = 0; 
-float VoltsA0 = 0, VoltsA1 = 0;
+
+//Local variables
 int HSVint = 0;
 
-/*********** WebServer Button Variables ***********/
-bool WebServerSetup::ButtonLED = false;       // Formerly: LED0
-bool ButtonArtnet;                            // Formerly: ArtnetWifiBool
+//Actual junk - to be cleaned up...
+int BitsA1 = 0; 
+float VoltsA0 = 0, VoltsA1 = 0;     
 
-/************ Buffers ************/
+/*********** WebServer Button Variables ***********/
+bool WebServerSetup::ButtonLED = false;     
+bool ButtonArtnet;                            
+
+/************ Buffers ***************/
 char XML[2048];                                       // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
 char buf[32];                                         // buffer holder for char operations
 
+/****** Webserver json inputs *******/
+StaticJsonDocument<300> WebServerSetup::doc;          //For parsing incoming json objects
+
 /************ IP Configs ************/
-
-
 WebServer server(80);                   // Creating server
 
 IPAddress Actual_IP;                    // read from: ETH.localIP()
@@ -46,9 +51,6 @@ uint8_t WebServerSetup::route1;         // -||-   (not yet in use)
 uint8_t WebServerSetup::route2;
 uint8_t WebServerSetup::route3;
 uint8_t WebServerSetup::route4;
-
-/****** Webserver json inputs ******/
-StaticJsonDocument<300> WebServerSetup::doc;  //For parsing incoming json objects
 
 #define USE_STATIC_IP
 // This here wil change the behaviour o the code, if it doesn't get past MDNS:
@@ -420,14 +422,16 @@ void WiFiEvent(WiFiEvent_t event)
 //Select IP
 //Initialize webserver  
 //create .on page requests
-void WebServerSetup::setupETH()      //
+void WebServerSetup::setupETH()      
 {
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
   delay(2000);
   
 
-  /********   Booting IP   **********/
+  /********   Booting IP   **********/              // Will boot from New IP - only if pressed via webbrowser. 
+                                                    // Otherwise it will boot with default IP address to avoid ***loosing the device***.
+
   uint8_t  lol = 0;  // does litterally nothing... but necessary
 
   // Checking boot mode
@@ -459,22 +463,21 @@ void WebServerSetup::setupETH()      //
   Pref::SaveEEPROM(Pref::namespaceIP,Pref::BoolIP, 0);         // return boot state to DEFAULT no matter what...
   /********   Booting IP END  ******/
 
-
-  if (MDNS.begin("esp32")) {
-    Serial.println("MDNS responder started");
-  }
+  if (MDNS.begin("esp32")) 
+  {Serial.println("MDNS responder started");}
 
   while (WebServerSetup::eth_connected == false){
-    delay(1000);  //XX This here will fuck the entire system  && especially webserver!!!!
+    delay(1000);  // This here will fuck the entire system - especially webserver!!!!  Edit: Really?
   }
 
-  server.on("/",                  SendWebsite);
-  server.on("/xml",               SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
-  server.on("/UPDATE_SLIDER1",    SliderH);    // execute the .on call which triggers a function
+  server.on("/",                  SendWebsite);                // Loads entire webpage (e.g. when hitting [refresh] in browser  )
+
+  server.on("/xml",               SendXML);                    // upon ESP getting a specific /xxxxxx string, the ESP will 
+  server.on("/UPDATE_SLIDER1",    SliderH);                    // execute the .on call which triggers a corresponding function()
   server.on("/UPDATE_SLIDER2",    SliderS); 
   server.on("/UPDATE_SLIDER3",    SliderV); 
-  server.on("/BUTTON_0",          ProcessButtonLED);     // a function accordingly
-  server.on("/led_set",           ModeFunction);          //indian
+  server.on("/BUTTON_0",          ProcessButtonLED);          
+  server.on("/led_set",           ModeFunction);            
   server.on("/artnet_config",     ArtnetConfig);   
   server.on("/HSV",               HSVjson);   
   server.on("/IPCONFIG",          IPConfig);   
@@ -482,5 +485,5 @@ void WebServerSetup::setupETH()      //
   server.on("/DefaultBOOT",       DefaultBoot);   
   
   //Start server
-  server.begin();                               // finally begin the server
+  server.begin();  
 }

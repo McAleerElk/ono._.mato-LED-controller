@@ -9,39 +9,30 @@
 #include "WebServerSetup.hpp"
 #include "preferences.hpp"
 
-//Libs
 #include <WebServer.h>  // standard library
-//#include <FastLED.h>
 
-//Header files
 #include <SD_card.hpp>
 
-//
-uint32_t record_duration2=0;
-//File myFile;  // ??? This was deleted
-
 //Timers
-uint32_t MODEdebug = 0; // Milliseconds. run through state machine once a second to print 
+uint32_t MODEdebug = 0; // Milliseconds. Print state of state machine once a second
 
 /*********** Function declaration ***********/
 void stateMachine();
 
 void setup() {
   Serial.begin(115200);
-  delay(2000);
-  WebServerSetup::setupETH();  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
-  SD_card::setup_SD_MMC();
-  WebServerSetup::setup_pins();  
-  Pixel::setup();
-  ArtnetStream::setup();
-  //disableCore0WDT();      //related to artnet ?? No I think actually webserver
-
-  Pref::BootHSV();           // Load preferences from EEPROM  
+  delay(2000);                          //...
+  WebServerSetup::setupETH();           //Internet & IP preferences
+  SD_card::setup_SD_MMC();              //SD card
+  WebServerSetup::setup_pins();         //Built-In LED pin
+  Pixel::setup();                       //FastLED
+  ArtnetStream::setup();                //Artnet
+  Pref::BootHSV();                      // Load preferences from EEPROM  
 }
 
 void loop() {
   WebServerSetup::HandleClient();     // keeps webserver alive
-  stateMachine(); 
+  stateMachine();                     // Run Statemachine
 }
 
 void stateMachine(){
@@ -49,33 +40,33 @@ void stateMachine(){
 switch (WebServerSetup::MODE) {
     case 0:
       {
-        //Serial.println("CASE 0"); //Off¨
+        //Off
         Pixel::blackout();
         //Pixel::clearLEDS();
         break;
       }
     case 1:
       {
-        //Serial.println("CASE 1"); //Art
+        //Art
         ArtnetStream::loop();
         break;
       }
     case 2:
       {
         //DMX
-        Pixel::blueout();
+        Pixel::blueout();           //Placeholder
         break;
       }
    case 3:
       {
-        //Standalone 
-        Pixel::HSV(); // Uses global variables Hue Sat Val -- Not Ideal
+        //Standalone
+        Pixel::HSV();               // Uses global variables: Hue Sat Val
         break;
       }  
    case 4:
       {
         //Playback
-        ArtnetStream::playback();
+        ArtnetStream::playback();   
         break;
       } 
    case 5:
@@ -86,6 +77,7 @@ switch (WebServerSetup::MODE) {
       }  
     }
     
+    //print MODE
     if ((millis() - MODEdebug) >= 1000) 
     {
       MODEdebug = millis();
