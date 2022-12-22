@@ -8,7 +8,6 @@ unsigned char Pixel::Hue;
 unsigned char Pixel::Sat;
 unsigned char Pixel::Val;
 
-
 uint8_t * Pixel::getHandle(void){
     //return getLedsPointer((uint8_t*) leds);
     return (uint8_t*) leds;

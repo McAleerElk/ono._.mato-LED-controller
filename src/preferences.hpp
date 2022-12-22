@@ -13,7 +13,6 @@ class Pref{       // The class
     static Preferences preferences;
 
     //Fucntions
-    static void Boot(); 
     static void SaveEEPROM(const char* ,const char* ,unsigned char);
     static uint8_t ReadEEPROM(const char* ,const char*, const uint8_t );
     
@@ -25,10 +24,15 @@ class Pref{       // The class
     static const char* keyH;  // uses glo var Hue 
     static const char* keyS;  // uses glo var Sat 
     static const char* keyV;  // uses glo var Val 
+    static void BootHSV(); 
 
     //namespace 
-    static const char* namespaceModeBoot ;
-    static const char* keyMODE;// uses glo var MODE 
+    static const char* namespaceIP ;
+    static const char* keyIP1;  // uses glo var IP1 
+    static const char* keyIP2;  // uses glo var IP2 
+    static const char* keyIP3;  // uses glo var IP3 
+    static const char* keyIP4;  // uses glo var IP4 
+    static void BootIP();
 
     // NOTE: currently EEPROM is rewritten for EVERY 
     // change. Ideally, this is changed to a seperate  

@@ -186,6 +186,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       background-color: #000000;
       border: none;
       color: white;
+      border-radius: 10px;
       padding: 10px 20px;
       text-align: center;
       text-decoration: none;
@@ -195,9 +196,10 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       cursor: pointer;
     }
     .btnserious {
-      background-color: #660000;
+      background-color: #2E0606;
       border: none;
       color: white;
+      border-radius: 10px;
       padding: 10px 20px;
       text-align: center;
       text-decoration: none;
@@ -210,6 +212,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       background-color: #274E13;
       border: none;
       color: white;
+      border-radius: 10px;
       padding: 10px 20px;
       text-align: center;
       text-decoration: none;
@@ -279,22 +282,26 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
         <td><div class="bodytext"><span id="IP0"></span>.<span id="IP1"></span>.<span id="IP2"></span>.<span id="IP3"></span></div></td>
         <td><div class="bodytext">255.255.0.0</div></td>
       </table>
+
     <header>
       <main class="container" style="margin-top:5px">
         <div class="category">Configure IP</div>
-        <form class="bodytext" onSubmit = "event.preventDefault(); IP_CONFIG(this);">
-          <span id="IP0_config"></span>.<span id="IP1_config"></span>.
-          <input type = "text" class="bodytext" input size="3" name = "IP3" placeholder="000"/>
-          <input type = "text" class="bodytext" input size="3" name = "IP4" placeholder="000"/>
-          <input type="submit" button class="btn" value="Save IP preferences">
-        </form>
-      <br>
-      <td><div class="bodytext">Reboot with </div></td>
-      <button type="button" class = "btnserious" id = "rebootIP" onclick="rebootIP()">New IP</button>
-      <div class="bodytext"></div>
-      <button type="button" class = "btngood" id = "defaultIP" onclick="defaultIP()">Default IP</button>
-      <div class="bodytext"></div>
+          <form class="bodytext" onSubmit = "event.preventDefault(); IP_CONFIG(this);">
+            <input type = "text" class="bodytext" input size="3" name = "IP1" placeholder="000"/> 
+            . <input type = "text" class="bodytext" input size="3" name = "IP2" placeholder="000"/>
+            . <input type = "text" class="bodytext" input size="3" name = "IP3" placeholder="000"/>
+            . <input type = "text" class="bodytext" input size="3" name = "IP4" placeholder="000"/>
+            <input type="submit" button class="btn" value="Save IP preferences">
+          </form>
+  
+        <td><div class="bodytext">Stored IP: <span id="IP1_config"></span>.<span id="IP2_config"></span>.<span id="IP3_config"></span>.<span id="IP4_config"></span></div></td>
+        <br>
 
+         <td><div class="bodytext">Reboot with: </div></td> 
+         <br>
+         <button type="button" class = "btnserious" id = "rebootIP" onclick="rebootIP()">Stored IP</button>
+        <td><div class="bodytext"> or </div></td>
+         <button type="button" class = "btngood" id = "defaultIP" onclick="defaultIP()">Default IP</button>
     </header>
 
     <div class="category">Mode</div>
@@ -304,7 +311,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       <button class="btn" onclick="send(2)">DMX        </button>
       <button class="btn" onclick="send(3)">Standalone </button>
       <button class="btn" onclick="send(4)">Playback   </button>
-      <button class="btn" onclick="send(5)">Recording    </button>
+      <button class="btn" onclick="send(5)">Record    </button>
     </div>
 
     <header>
@@ -413,14 +420,14 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
 
   
     function IP_CONFIG(form){
-      //var IP1 = parseInt(form.IP1.value); //Parse Int will ignore any spaces 
-      //var IP2 =parseInt(form.IP2.value);  //Parse Int will ignore any spaces 
+      var IP1 = parseInt(form.IP1.value); //Parse Int will ignore any spaces 
+      var IP2 =parseInt(form.IP2.value);  //Parse Int will ignore any spaces 
       var IP3 = parseInt(form.IP3.value); //Parse Int will ignore any spaces 
       var IP4 = parseInt(form.IP4.value); //Parse Int will ignore any spaces 
 
       var jsonFormInfo = JSON.stringify({
-          //IP1:IP1, 
-          //IP2:IP2,
+          IP1:IP1, 
+          IP2:IP2,
           IP3:IP3,
           IP4:IP4
       });
@@ -496,16 +503,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       document.getElementById("time").innerHTML = dt.toLocaleTimeString();
       document.getElementById("date").innerHTML = dt.toLocaleDateString();
 
-      //IP
-      xmldoc = xmlResponse.getElementsByTagName("IP0_config");
-      message = xmldoc[0].firstChild.nodeValue;
-      document.getElementById("IP0_config").innerHTML=message;
-      
-      xmldoc = xmlResponse.getElementsByTagName("IP1_config");
-      message = xmldoc[0].firstChild.nodeValue;
-      document.getElementById("IP1_config").innerHTML=message;
-      
-
+      //actual_IP
       xmldoc = xmlResponse.getElementsByTagName("IP0");
       message = xmldoc[0].firstChild.nodeValue;
       document.getElementById("IP0").innerHTML=message;
@@ -521,6 +519,25 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       xmldoc = xmlResponse.getElementsByTagName("IP3");
       message = xmldoc[0].firstChild.nodeValue;
       document.getElementById("IP3").innerHTML=message;
+
+      //IP_config
+      xmldoc = xmlResponse.getElementsByTagName("IP1_config");
+      message = xmldoc[0].firstChild.nodeValue;
+      document.getElementById("IP1_config").innerHTML=message;
+      
+      xmldoc = xmlResponse.getElementsByTagName("IP2_config");
+      message = xmldoc[0].firstChild.nodeValue;
+      document.getElementById("IP2_config").innerHTML=message;
+      
+      xmldoc = xmlResponse.getElementsByTagName("IP3_config");
+      message = xmldoc[0].firstChild.nodeValue;
+      document.getElementById("IP3_config").innerHTML=message;
+      
+      xmldoc = xmlResponse.getElementsByTagName("IP4_config");
+      message = xmldoc[0].firstChild.nodeValue;
+      document.getElementById("IP4_config").innerHTML=message;
+
+    
 
       //SSID
       xmldoc = xmlResponse.getElementsByTagName("SSID");

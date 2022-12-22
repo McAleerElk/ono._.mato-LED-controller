@@ -27,9 +27,6 @@ class WebServerSetup {         // The class
     static int MODE;
     static bool eth_connected;
     
-   /* static uint8_t * a(void);
-    static void b(void);
-    static void c(void);*/
     static int setup_wireless(int state);
     static void setup_pins();
     static void getRSSI();
@@ -39,7 +36,21 @@ class WebServerSetup {         // The class
 
     static StaticJsonDocument<300> doc; 
 
-    //static void UpdateSlider();
+    static uint8_t IP1;
+    static uint8_t IP2;
+    static uint8_t IP3;
+    static uint8_t IP4;
+
+    static uint8_t gate1;
+    static uint8_t gate2;
+    static uint8_t gate3;
+    static uint8_t gate4;
+
+    static uint8_t route1;
+    static uint8_t route2;
+    static uint8_t route3;
+    static uint8_t route4;
+
 };
 
 

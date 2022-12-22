@@ -37,9 +37,16 @@ const char* Pref::keyH = "H";
 const char* Pref::keyS = "S";
 const char* Pref::keyV = "V";
 
+//namespace: HSVsave
+const char* Pref::namespaceIP = "IPsave";
+const char* Pref::keyIP1 = "1";
+const char* Pref::keyIP2 = "2";
+const char* Pref::keyIP3 = "3";
+const char* Pref::keyIP4 = "4";
+
 //namespace: ModeBoot
-const char* Pref::namespaceModeBoot = "ModeBoot" ;
-const char* Pref::keyMODE = "MODE";
+//const char* Pref::namespaceModeBoot = "ModeBoot" ;
+//const char* Pref::keyMODE = "MODE";
 
 //function  
 void Pref::SaveEEPROM(const char* namesp, const char* key, unsigned char value){
@@ -57,20 +64,30 @@ uint8_t Pref::ReadEEPROM(const char* namesp, const char* key,  const uint8_t def
     return val;
 }
 
-void Pref::Boot(){
+
+void Pref::BootHSV(){
   uint8_t lol = 0;
   Pixel::Hue = Pref::ReadEEPROM(Pref::namespaceHSV, Pref::keyH, lol);
   Pixel::Sat = Pref::ReadEEPROM(Pref::namespaceHSV, Pref::keyS, lol);
   Pixel::Val = Pref::ReadEEPROM(Pref::namespaceHSV, Pref::keyV, lol);
-  
-  //Only set MODE if function is ON.
-  /*
-  if (Pref::StoreMode == true){
-      WebServerSetup::MODE = Pref::ReadEEPROM(Pref::namespaceModeBoot, Pref::keyMODE, lol);
-  }else{
-    WebServerSetup::MODE = 0; 
-  }
-  */
   Serial.println("READ rom EEPROM to variables");
 }
 
+// Will boot from New IP - only if pressed via webbrowser. 
+// Otherwise it will boot with default IP address to avoid ***loosing the device***.
+void Pref::BootIP(){
+  bool bootmode; 
+  uint8_t  lol = 0;
+  
+  /*
+  if (!bootmode = Pref::ReadEEPROM(Pref::namespaceHSV, Pref::keyH, lol)){
+    return
+  }else{*/
+  
+  WebServerSetup::IP1 = Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP1, lol);
+  WebServerSetup::IP2 = Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP2, lol);
+  WebServerSetup::IP3 = Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP3, lol);
+  WebServerSetup::IP4 = Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP4, lol);
+  //}
+
+}

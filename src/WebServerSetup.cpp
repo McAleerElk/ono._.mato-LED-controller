@@ -6,44 +6,47 @@
 #include <ArtnetESP32.h>
 #include "preferences.hpp"
 
-/*********** Network credentials ***********/
-#define LOCAL_SSID "TP-Link_44FD"
-#define LOCAL_PASS "88713748"
-/*********** WebServer Variables ***********/
-//bool eth_connected = false;
-
+//Global variables:
 int WebServerSetup::MODE=0;                   // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = recording
 bool WebServerSetup::eth_connected=false;
-
 int BitsA1 = 0; 
 float VoltsA0 = 0, VoltsA1 = 0;
-int FanSpeed = 0;
-signed int rssi;                               //signal intensity variable
+int HSVint = 0;
 
 /*********** WebServer Button Variables ***********/
 bool WebServerSetup::ButtonLED = false;       // Formerly: LED0
 bool ButtonArtnet;                            // Formerly: ArtnetWifiBool
 
-int FanRPM = 0;  
-String LinkSpeed = "";                        
-/*********** Timers ***********/
-uint32_t RSSIUpdate = 0;
-
 /************ Buffers ************/
-char XML[2048];   //used to be 2048                   // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
-char buf[32];                        // buffer holder for char operations
+char XML[2048];                                       // OBS: the XML array size needs to be bigger that your maximum expected size. 2048 is way too big for this example
+char buf[32];                                         // buffer holder for char operations
 
 /************ IP Configs ************/
-IPAddress Actual_IP;                 // variable for the IP reported when you connect to your homes intranet (during debug mode)
 
-/************ Function declarations ************/
-int ButtonEndRecording(int flag);
 
-IPAddress ip;                           // used for serial prints
-WebServer server(80);                   // gotta create a server
-IPAddress loacal_ip(169, 254, 1, 110);
-IPAddress subnet(255, 255, 0, 0);
+WebServer server(80);                   // Creating server
+
+IPAddress Actual_IP;                    // read from: ETH.localIP()
+
+IPAddress local_ip(169, 254, 1, 110);   // Static boot config 
+IPAddress subnet(255, 255, 0, 0); 
 IPAddress gateway(0,0,0,0);
+
+uint8_t WebServerSetup::IP1;            // For storing to EEPROM and booting with new config
+uint8_t WebServerSetup::IP2;
+uint8_t WebServerSetup::IP3;
+uint8_t WebServerSetup::IP4;
+
+uint8_t WebServerSetup::gate1;          // -||-
+uint8_t WebServerSetup::gate2;
+uint8_t WebServerSetup::gate3;
+uint8_t WebServerSetup::gate4;
+
+uint8_t WebServerSetup::route1;         // -||-
+uint8_t WebServerSetup::route2;
+uint8_t WebServerSetup::route3;
+uint8_t WebServerSetup::route4;
+
 
 //doc for 3channels
 StaticJsonDocument<300> WebServerSetup::doc;  //For parsing incoming json objects
@@ -53,6 +56,8 @@ StaticJsonDocument<300> WebServerSetup::doc;  //For parsing incoming json object
 //  -> Just try to pull the eth and replug. 
 
 /************ Functions ************/
+
+
 void WebServerSetup::setup_pins() //initialize Built-in LED
 {
   pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
@@ -63,11 +68,11 @@ void SliderH() // Slider
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
-  FanSpeed = t_state.toInt();
-  Pixel::Hue  = FanSpeed;
-  Serial.print("UpdateSlider"); Serial.println(FanSpeed);
+  HSVint = t_state.toInt();
+  Pixel::Hue  = HSVint;
+  Serial.print("UpdateSlider"); Serial.println(HSVint);
   strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
-  sprintf(buf, "%d", FanSpeed);           // %d is signed interger
+  sprintf(buf, "%d", HSVint);           // %d is signed interger
   sprintf(buf, buf);
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
@@ -76,11 +81,11 @@ void SliderS() // Slider
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
-  FanSpeed = t_state.toInt();
-  Pixel::Sat  = FanSpeed;
-  Serial.print("UpdateSlider"); Serial.println(FanSpeed);
+  HSVint = t_state.toInt();
+  Pixel::Sat  = HSVint;
+  Serial.print("UpdateSlider"); Serial.println(HSVint);
   strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
-  sprintf(buf, "%d", FanSpeed);           // %d is signed interger
+  sprintf(buf, "%d", HSVint);           // %d is signed interger
   sprintf(buf, buf);
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
@@ -88,11 +93,11 @@ void SliderV() // Slider
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
-  FanSpeed = t_state.toInt();
-  Pixel::Val  = FanSpeed;
-  Serial.print("UpdateSlider"); Serial.println(FanSpeed);
+  HSVint = t_state.toInt();
+  Pixel::Val  = HSVint;
+  Serial.print("UpdateSlider"); Serial.println(HSVint);
   strcpy(buf, "");                      // i avoid strings at all caost, hence all the code to start with "" in the buffer and build a
-  sprintf(buf, "%d", FanSpeed);           // %d is signed interger
+  sprintf(buf, "%d", HSVint);           // %d is signed interger
   sprintf(buf, buf);
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
@@ -145,6 +150,11 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   Serial.println(Pixel::Val);
   server.send(200, "text/plain", "0");
  }
+
+ //receives 4 intergers as "message" from WebServer form. 
+ //They're checked if 8bit no. and written to EEPROM
+ //They're checked if 8bit no. and written to EEPROM. 
+ //A response is sent to Server 
   void IP_CONFIG()
  {
   String jsonstr  = server.arg("message"); //look for variable state 
@@ -155,20 +165,27 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
     Serial.println(error.c_str());
     return;
   }
-  //int IP1 = WebServerSetup::doc["IP1"];
-  //int IP2 = WebServerSetup::doc["IP2"];
-  int IP3 = WebServerSetup::doc["IP3"];
-  int IP4 = WebServerSetup::doc["IP4"];
+  WebServerSetup::IP1 = WebServerSetup::doc["IP1"];
+  WebServerSetup::IP2 = WebServerSetup::doc["IP2"];
+  WebServerSetup::IP3 = WebServerSetup::doc["IP3"];
+  WebServerSetup::IP4 = WebServerSetup::doc["IP4"];
 
-  if (IP3 <= 255 && IP4 <= 255 )
+  if (WebServerSetup::IP1 <= 255 && WebServerSetup::IP2 <= 255 && WebServerSetup::IP3 <= 255 && WebServerSetup::IP4 <= 255 )
   {
-      if (0 <= IP3 && 0 <= IP4 ){
-        Serial.println("You've got a correct IP address sir");
+      if (0 <= WebServerSetup::IP1 && 0 <= WebServerSetup::IP2 &&0 <= WebServerSetup::IP3 && 0 <= WebServerSetup::IP4 ){
         Serial.println("IP IS: ");
-        Serial.println(Actual_IP[0]);
-        Serial.println(Actual_IP[1]);
-        Serial.println(IP3);
-        Serial.println(IP4);
+        //Serial.println(Actual_IP[0]);
+        //Serial.println(Actual_IP[1]);
+        Serial.print(WebServerSetup::IP1+ ".");
+        Serial.print(WebServerSetup::IP2+ ".");
+        Serial.print(WebServerSetup::IP3+ ".");
+        Serial.print(WebServerSetup::IP4);
+
+        Serial.println("Updated Preferences: IP");
+        Pref::SaveEEPROM(Pref::namespaceIP,Pref::keyIP1,WebServerSetup::IP1);
+        Pref::SaveEEPROM(Pref::namespaceIP,Pref::keyIP2,WebServerSetup::IP2);
+        Pref::SaveEEPROM(Pref::namespaceIP,Pref::keyIP3,WebServerSetup::IP3);
+        Pref::SaveEEPROM(Pref::namespaceIP,Pref::keyIP4,WebServerSetup::IP4);
       }else
       {
         Serial.println("Not an IP");
@@ -178,7 +195,6 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
     Serial.println("Not an IP");
   }
   server.send(200, "text/plain", "0");
-   /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
  }
 
 /*
@@ -297,19 +313,22 @@ void SendXML()
   strcpy(XML, "<?xml version = '1.0'?>\n<Data>\n");
 
   /************ Append variables to XML ************/
-  sprintf(buf, "<IP0_config>%d</IP0_config>\n", Actual_IP[0]);
-  strcat(XML, buf);
-  sprintf(buf, "<IP1_config>%d</IP1_config>\n", Actual_IP[1]);
-  strcat(XML, buf);
-    sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);
+  sprintf(buf, "<IP0>%d</IP0>\n", Actual_IP[0]);    
   strcat(XML, buf);
   sprintf(buf, "<IP1>%d</IP1>\n", Actual_IP[1]);
   strcat(XML, buf);
   sprintf(buf, "<IP2>%d</IP2>\n", Actual_IP[2]);
   strcat(XML, buf);
   sprintf(buf, "<IP3>%d</IP3>\n", Actual_IP[3]);
-
   strcat(XML, buf);
+  sprintf(buf,          "<IP1_config>%d</IP1_config>\n", WebServerSetup::IP1);
+  strcat(XML, buf);
+  sprintf(buf,          "<IP2_config>%d</IP2_config>\n", WebServerSetup::IP2);
+  strcat(XML, buf);
+  sprintf(buf,           "<IP3_config>%d</IP3_config>\n", WebServerSetup::IP3);
+  strcat(XML, buf);
+  sprintf(buf,          "<IP4_config>%d</IP4_config>\n", WebServerSetup::IP4);
+  strcat(XML, buf); 
   sprintf(buf, "<V0>%d.%d</V0>\n", (int) (VoltsA0), abs((int) (VoltsA0 * 10)  - ((int) (VoltsA0) * 10)));
   strcat(XML, buf);
 
@@ -338,15 +357,6 @@ void SendXML()
   server.send(200, "text/xml", XML);
   //Serial.println(XML);   //print the XML code to the serial monitor   // Adjustment: use some te  xt editor to get the size then pad and adjust char XML[2048]; above
 }
-
-// Get signal strength
- void WebServerSetup::getRSSI(){                           
-    if ((millis() - RSSIUpdate) >= 50) 
-    {
-    RSSIUpdate = millis();
-    rssi = WiFi.RSSI();   //Læser signalstyrke, som sendes til webserver
-    }
- }
 
 // Keeps webserver alive
  void WebServerSetup::HandleClient(){
@@ -400,7 +410,7 @@ int WebServerSetup::setup_wireless (int state)
   ETH.begin();
   delay(2000);
   
-  if (!ETH.config(loacal_ip, gateway, subnet)) {
+  if (!ETH.config(local_ip, gateway, subnet)) {
     Serial.println("STA Failed to configure");
   }
 
