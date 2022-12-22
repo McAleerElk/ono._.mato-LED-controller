@@ -16,9 +16,6 @@
 //Header files
 #include <SD_card.hpp>
 
-int ServerState = 2;  // 0 = softAP //1 = wifi //Etherne = off
-int modeState = 0; 
-
 //
 uint32_t record_duration2=0;
 //File myFile;  // ??? This was deleted
@@ -32,7 +29,7 @@ void stateMachine();
 void setup() {
   Serial.begin(115200);
   delay(2000);
-  WebServerSetup::setup_wireless(ServerState);  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
+  WebServerSetup::setupETH();  //Serverstate:   0 = AP, 1 = WiFi, 2 = off
   SD_card::setup_SD_MMC();
   WebServerSetup::setup_pins();  
   Pixel::setup();

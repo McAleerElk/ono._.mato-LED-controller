@@ -27,7 +27,7 @@ class WebServerSetup {         // The class
     static int MODE;
     static bool eth_connected;
     
-    static int setup_wireless(int state);
+    static void setupETH();
     static void setup_pins();
     static void getRSSI();
     static void HandleClient();

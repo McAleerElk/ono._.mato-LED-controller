@@ -37,34 +37,32 @@ uint8_t WebServerSetup::IP2;
 uint8_t WebServerSetup::IP3;
 uint8_t WebServerSetup::IP4;
 
-uint8_t WebServerSetup::gate1;          // -||-
+uint8_t WebServerSetup::gate1;          // -||-   (not yet in use)
 uint8_t WebServerSetup::gate2;
 uint8_t WebServerSetup::gate3;
 uint8_t WebServerSetup::gate4;
 
-uint8_t WebServerSetup::route1;         // -||-
+uint8_t WebServerSetup::route1;         // -||-   (not yet in use)
 uint8_t WebServerSetup::route2;
 uint8_t WebServerSetup::route3;
 uint8_t WebServerSetup::route4;
 
-
-//doc for 3channels
+/****** Webserver json inputs ******/
 StaticJsonDocument<300> WebServerSetup::doc;  //For parsing incoming json objects
 
 #define USE_STATIC_IP
-// This here wil change the behaviour o the library, if it doesn't get past MDNS:
-//  -> Just try to pull the eth and replug. 
-
-/************ Functions ************/
+// This here wil change the behaviour o the code, if it doesn't get past MDNS:
+//  -> Try to pull out the eth and replug. 
 
 
-void WebServerSetup::setup_pins() //initialize Built-in LED
+/************ FUNCTIONS  ************/
+void WebServerSetup::setup_pins()     //initialize Built-in LED
 {
   pinMode(PIN_LED, OUTPUT);   // turn off led to begin with
   digitalWrite(PIN_LED, WebServerSetup::ButtonLED);
 }
 
-void SliderH() // Slider 
+void SliderH() // Slider Hue
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
@@ -77,7 +75,7 @@ void SliderH() // Slider
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
 
-void SliderS() // Slider 
+void SliderS() // Slider saturatio 
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
@@ -89,7 +87,8 @@ void SliderS() // Slider
   sprintf(buf, buf);
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
-void SliderV() // Slider 
+
+void SliderV() // Slider Value
 {
   String t_state = server.arg("VALUE");
   // conver the string sent from the web page to an int
@@ -102,8 +101,7 @@ void SliderV() // Slider
   server.send(200, "text/plain", buf); //Send web page  // now send it back
 }
 
-
-void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webserver)
+void WebServerSetup::ProcessButtonLED() // LED Button press 
 {
   Serial.println("ButtonLED press");
   WebServerSetup::ButtonLED = !WebServerSetup::ButtonLED;
@@ -114,7 +112,7 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   {server.send(200, "text/plain", "0");} //Send web page
 }
 
- void ArtnetConfig()
+ void ArtnetConfig()   // This is just a placeholder - Prints input, does nothing else
  {
   String jsonstr  = server.arg("message"); //look for variable state 
   DeserializationError error = deserializeJson(WebServerSetup::doc, jsonstr);
@@ -135,7 +133,7 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
    /*DynamicJsonDocument doc(1024); deserializeJson (doc,jsonstr);  JsonObject obj = doc.as<JsonObject>(); Serial.println("**** Succeded ****");Serial.println(jsonstr);Serial.println("message = ");int start = obj[String("start")];int amt = obj[String("amt")];int uni = obj[String("uni")];  Serial.println("JSON: 2);Serial.println(start); Serial.println(amt); Serial.println(uni);*/
  }
 
-  void HSVjson()
+void HSVjson()    //Saves HSV to EEPROM will boot with these settings
  {
   String jsonstr  = server.arg("message"); //look for variable state 
   
@@ -151,10 +149,9 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   server.send(200, "text/plain", "0");
  }
 
- //receives 4 intergers as "message" from WebServer form. 
- //They're checked if 8bit no. and written to EEPROM
- //They're checked if 8bit no. and written to EEPROM. 
- //A response is sent to Server 
+
+ //This function will store NEW IP in EEPROM
+ //NEW IP is used when changing IP settings
   void IPConfig()
  {
   String jsonstr  = server.arg("message"); //look for variable state 
@@ -173,9 +170,8 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
   if (WebServerSetup::IP1 <= 255 && WebServerSetup::IP2 <= 255 && WebServerSetup::IP3 <= 255 && WebServerSetup::IP4 <= 255 )
   {
       if (0 <= WebServerSetup::IP1 && 0 <= WebServerSetup::IP2 &&0 <= WebServerSetup::IP3 && 0 <= WebServerSetup::IP4 ){
+  
         Serial.println("IP IS: ");
-        //Serial.println(Actual_IP[0]);
-        //Serial.println(Actual_IP[1]);
         Serial.print(WebServerSetup::IP1+ ".");
         Serial.print(WebServerSetup::IP2+ ".");
         Serial.print(WebServerSetup::IP3+ ".");
@@ -186,6 +182,7 @@ void WebServerSetup::ProcessButtonLED() // LED Button press (activated via Webse
         Pref::SaveEEPROM(Pref::namespaceIP,Pref::keyIP2,WebServerSetup::IP2);
         Pref::SaveEEPROM(Pref::namespaceIP,Pref::keyIP3,WebServerSetup::IP3);
         Pref::SaveEEPROM(Pref::namespaceIP,Pref::keyIP4,WebServerSetup::IP4);
+
       }else
       {
         Serial.println("Not an IP");
@@ -375,11 +372,11 @@ void SendXML()
 }
 
 // Keeps webserver alive
- void WebServerSetup::HandleClient(){
+void WebServerSetup::HandleClient(){
   server.handleClient();
  }
 
-
+// Internet Magic
 void WiFiEvent(WiFiEvent_t event)
 {
   switch (event) {
@@ -419,8 +416,11 @@ void WiFiEvent(WiFiEvent_t event)
   }
 }
 
-// Start wifi connection, initialize webserver and create .on page requests
-int WebServerSetup::setup_wireless (int state) 
+//Start internet connection
+//Select IP
+//Initialize webserver  
+//create .on page requests
+void WebServerSetup::setupETH()      //
 {
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
@@ -428,20 +428,20 @@ int WebServerSetup::setup_wireless (int state)
   
 
   /********   Booting IP   **********/
-  uint8_t  lol = 0;  // does litterally nothing?!
-  if (1 == Pref::ReadEEPROM(Pref::namespaceIP, Pref::BoolIP, lol))
+  uint8_t  lol = 0;  // does litterally nothing... but necessary
+
+  // Checking boot mode
+  if (1 == Pref::ReadEEPROM(Pref::namespaceIP, Pref::BoolIP, lol))  
   {
       Serial.println("NEW IP: ");
-      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP1, lol));
-      Serial.println(".");
-      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP2, lol));
-      Serial.println(".");
-      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP3, lol));
-      Serial.println(".");
+      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP1, lol));Serial.print(".");
+      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP2, lol));Serial.print(".");
+      Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP3, lol));Serial.print(".");
       Serial.print (Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP4, lol));
-
       Serial.println();
-      IPAddress local_ip(
+
+      // define new local_IP
+      IPAddress local_ip(   
       Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP1, lol), 
       Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP2, lol), 
       Pref::ReadEEPROM(Pref::namespaceIP, Pref::keyIP3, lol), 
@@ -456,19 +456,18 @@ int WebServerSetup::setup_wireless (int state)
         Serial.println("STA Failed to configure");}
       
   }
-  
-  Pref::SaveEEPROM(Pref::namespaceIP,Pref::BoolIP, 0);        // return boot state to DEFAULT no matter what...
+  Pref::SaveEEPROM(Pref::namespaceIP,Pref::BoolIP, 0);         // return boot state to DEFAULT no matter what...
   /********   Booting IP END  ******/
 
 
   if (MDNS.begin("esp32")) {
     Serial.println("MDNS responder started");
   }
-  delay(2000);
+
   while (WebServerSetup::eth_connected == false){
     delay(1000);  //XX This here will fuck the entire system  && especially webserver!!!!
   }
-  state = 2;
+
   server.on("/",                  SendWebsite);
   server.on("/xml",               SendXML);                   // upon ESP getting a specific /xxxxxx string, the ESP will 
   server.on("/UPDATE_SLIDER1",    SliderH);    // execute the .on call which triggers a function
@@ -484,5 +483,4 @@ int WebServerSetup::setup_wireless (int state)
   
   //Start server
   server.begin();                               // finally begin the server
-  return state;
 }
