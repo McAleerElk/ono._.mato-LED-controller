@@ -1,8 +1,16 @@
 #include "pixel.hpp"
 
+#include "FastLED_RGBW.h"
+
 FASTLED_USING_NAMESPACE
 
-CRGB leds[NUM_LEDS];
+//REB
+//CRGB leds[NUM_LEDS];
+
+// FastLED with RGBW
+CRGBW leds[NUM_LEDS];
+CRGB *ledsRGB = (CRGB *) &leds[0];
+
 
 //Global HSV variables
 unsigned char Pixel::Hue;
@@ -17,10 +25,13 @@ uint8_t * Pixel::getHandle(void){
 
 // DEFINE WIDTH CORRECTLY         // 4 & 13 seem totally safe  .... how about 16? 
 void Pixel::setup(void){
-    FastLED.addLeds<WS2811, 4, GRB>((CRGB*)leds, LED_WIDTH);
-    FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);
-    FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);
-    FastLED.addLeds<WS2811, 32, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
+    
+    FastLED.addLeds<WS2812B, 13, RGB>(ledsRGB, getRGBWsize(NUM_LEDS));
+
+    //FastLED.addLeds<WS2811, 4, GRB>((CRGB*)leds, LED_WIDTH);
+    //FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);
+    //FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);
+    //FastLED.addLeds<WS2811, 32, GRB>((CRGB*)leds, LED_WIDTH*3, LED_WIDTH);
     //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*4, LED_WIDTH);       // 12 er en fucking killer x_x
     //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
 }
@@ -49,25 +60,36 @@ void Pixel::display(void){
 
 void Pixel::blackout()
 {
-    FastLED.clear();
+    
+    /*FastLED.clear();
     fill_solid(leds, NUM_LEDS, CRGB::Black);
     FastLED.show();
-    FastLED.clear();
+    FastLED.clear();*/
 }
 
 void Pixel::blueout()
 {
-    FastLED.clear();
+    /*FastLED.clear();
     fill_solid(leds, NUM_LEDS, CRGB::Blue);
     FastLED.show();
-    FastLED.clear();
+    FastLED.clear();*/
 }
 
 void Pixel::HSV()
 {
-    FastLED.clear();
+    /*FastLED.clear();
     CHSV color = CHSV(Pixel::Hue, Pixel::Sat, Pixel::Val);
     fill_solid(leds, NUM_LEDS, color);
     FastLED.show();
-    FastLED.clear();
+    FastLED.clear();*/
+}
+
+
+void colorFill(CRGB c){
+	for(int i = 0; i < NUM_LEDS; i++){
+		leds[i] = c;
+		FastLED.show();
+		delay(50);
+	}
+	delay(500);
 }

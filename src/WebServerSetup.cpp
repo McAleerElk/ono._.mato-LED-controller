@@ -7,7 +7,7 @@
 #include "preferences.hpp"
 
 //Global variables
-int WebServerSetup::MODE=0;           // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = record
+int WebServerSetup::MODE=1;           // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = record
 bool WebServerSetup::eth_connected=false;
 
 //Local variables

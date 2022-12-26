@@ -55,6 +55,7 @@ switch (WebServerSetup::MODE) {
       {
         //DMX
         Pixel::blueout();           //Placeholder
+        //Pixel::rainbow();
         break;
       }
    case 3:

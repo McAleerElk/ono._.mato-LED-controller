@@ -1,10 +1,11 @@
 #include "sd_card.hpp"
 
+//SD card is wired in MMC configuration. (not SPI) This saves pins, but has a slower read/write speed
+//SD card uses pins: 2, 14 and 15. See PIN overview excel file
+
 File SD_card::myFile;
 
 #define DEBUG
-//SD card is wired in MMC configuration. (not SPI) Be mindful of the technique used. Might otherwise give rise to problems (SD.h, for instance)
-//The below libraries function - at least to some degree with hpwit 
 
 bool SD_card::sd_card_present=false;
 
