@@ -17,7 +17,7 @@ uint32_t record_duration=0;
 // Enter a MAC address and IP address for your controller below.
 // The IP address will be dependent on your local network:
 
-#define UNIVERSE_SIZE 128//170 //my setup is 170 leds per universe no matter if the last universe is not full.
+#define UNIVERSE_SIZE 170//170 //my setup is 170 leds per universe no matter if the last universe is not full.
 
 ArtnetESP32 ArtnetStream::artnet;
 
