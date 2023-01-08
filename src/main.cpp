@@ -27,7 +27,7 @@ void setup() {
   WebServerSetup::setup_pins();         //Built-In LED pin
   Pixel::setup();                       //FastLED
   ArtnetStream::setup();                //Artnet
-  Pref::BootHSV();                      // Load preferences from EEPROM  
+  //Pref::BootHSV();                      // Load preferences from EEPROM     //turned off
 }
 
 void loop() {

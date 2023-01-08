@@ -378,7 +378,7 @@ void WebServerSetup::HandleClient(){
   server.handleClient();
  }
 
-// Internet Magic
+// Ethernet connection & debug serial
 void WiFiEvent(WiFiEvent_t event)
 {
   switch (event) {
