@@ -15,13 +15,13 @@ uint8_t * Pixel::getHandle(void){
     return (uint8_t*) leds;
 }
 
-// DEFINE WIDTH CORRECTLY         // 4 & 13 seem totally safe  .... how about 16? 
+// DEFINE WIDTH CORRECTLY         // 4 & 13, 16, 32 and 33
 void Pixel::setup(void){
     FastLED.addLeds<WS2811, 4, GRB>((CRGB*)leds, LED_WIDTH);
     FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH*1, LED_WIDTH);
     FastLED.addLeds<WS2811, 16, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);
     FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*3, LED_HEIGHT);
-    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);       // 12 er en  killer x_x  13 er msåke også?  13 eller 16
+    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);       // 12 er en  killer x_x
     //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
 }
 // Notes:

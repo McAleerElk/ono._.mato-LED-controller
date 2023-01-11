@@ -27,7 +27,7 @@ void setup() {
   WebServerSetup::setup_pins();         //Built-In LED pin
   Pixel::setup();                       //FastLED
   ArtnetStream::setup();                //Artnet
-  //Pref::BootHSV();                      // Load preferences from EEPROM     //turned off
+  Pref::BootHSV();                      // Load preferences from EEPROM     //turned off
 }
 
 void loop() {
@@ -85,3 +85,17 @@ switch (WebServerSetup::MODE) {
       Serial.print (WebServerSetup::MODE);
     } 
   }
+
+
+
+
+
+//************* BUGS **************//
+/*
+
+GURU: core 1 panic'ed
+
+error may be related to wrong pixel assignment: Height, Withdh and Fastled.addLEDs. 
+
+FIX: Notes have been added as reminders
+*/

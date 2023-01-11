@@ -304,7 +304,8 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
          <button type="button" class = "btngood" id = "defaultIP" onclick="defaultIP()">Default IP</button>
     </header>
 
-    <div class="category">Mode</div>
+    <div class="category">Mode <span id="displaymode"></span> </div>
+     
     <div>
       <button class="btn" onclick="send(0)">OFF        </button>
       <button class="btn" onclick="send(1)">Artnet     </button>
