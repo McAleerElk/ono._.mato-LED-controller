@@ -21,7 +21,7 @@ void stateMachine();
 
 void setup() {
   Serial.begin(115200);
-  delay(2000);                          //...
+  delay(2000);                          //Leave time to boot PHY
   WebServerSetup::setupETH();           //Internet & IP preferences
   SD_card::setup_SD_MMC();              //SD card
   WebServerSetup::setup_pins();         //Built-In LED pin
@@ -38,47 +38,39 @@ void loop() {
 void stateMachine(){
   
 switch (WebServerSetup::MODE) {
-    case 0:
+    case 0:        //Off
       {
-        //Off
         Pixel::blackout();
-        //Pixel::clearLEDS();
         break;
       }
-    case 1:
+    case 1:        //Art
       {
-        //Art
         ArtnetStream::loop();
         break;
       }
-    case 2:
+    case 2:        //DMX
       {
-        //DMX
-        Pixel::blueout();           //Placeholder
+        Pixel::blueout();           //Placeholder - turn all LEDs blue.
         break;
       }
-   case 3:
+   case 3:        //Standalone
       {
-        //Standalone
         Pixel::HSV();               // Uses global variables: Hue Sat Val
         break;
       }  
-   case 4:
+   case 4:        //Playback 
       {
-        //Playback
         ArtnetStream::playback();   
         break;
       } 
-   case 5:
+   case 5:        //Record
       {
-        //Record
         ArtnetStream::record();
         break;
       }  
     }
-    
-    //print MODE
-    if ((millis() - MODEdebug) >= 1000) 
+
+    if ((millis() - MODEdebug) >= 1000)       //print MODE once a second for debug purposes. 
     {
       MODEdebug = millis();
       Serial.print("CASE: ");
