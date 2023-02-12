@@ -19,7 +19,7 @@ class Pixel {         // The class
     static int S;
     /**********************/
 
-    //Called in OFF mode
+    //Called in OFF modeAA3
     static void blackout(void);
 
     //Currently called in DMX mode

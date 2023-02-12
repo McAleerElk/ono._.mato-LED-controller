@@ -23,7 +23,7 @@ void stateMachine();
 
 void setup() {
   Serial.begin(115200);
-  delay(2000);                          //Leave time to boot PHY
+  //delay(2000);                          //Leave time to boot PHY
   WebServerSetup::setupETH();           //Internet & IP preferences
   SD_card::setup_SD_MMC();              //SD card
   WebServerSetup::setup_pins();         //Built-In LED pin
