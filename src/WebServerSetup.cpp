@@ -154,6 +154,7 @@ void HSVjson()    //Saves HSV to EEPROM will boot with these settings
 
  //This function will store NEW IP in EEPROM
  //NEW IP is used when changing IP settings
+ 
   void IPConfig()
  {
   String jsonstr  = server.arg("message"); //look for variable state 

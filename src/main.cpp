@@ -19,6 +19,8 @@ uint32_t MODEdebug = 0; // Milliseconds. Print state of state machine once a sec
 /*********** Function declaration ***********/
 void stateMachine();
 
+
+
 void setup() {
   Serial.begin(115200);
   delay(2000);                          //Leave time to boot PHY

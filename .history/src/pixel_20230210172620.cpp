@@ -1,0 +1,73 @@
+#include "pixel.hpp"
+
+FASTLED_USING_NAMESPACE
+
+CRGB leds[NUM_LEDS];
+
+//Global HSV variables
+unsigned char Pixel::Hue;
+unsigned char Pixel::Sat;
+unsigned char Pixel::Val;
+
+// ??? Fastled magic
+uint8_t * Pixel::getHandle(void){
+    //return getLedsPointer((uint8_t*) leds);
+    return (uint8_t*) leds;
+}
+
+// DEFINE WIDTH CORRECTLY         // 4 & 13, 16, 32 and 33
+void Pixel::setup(void){
+    FastLED.addLeds<WS2812, 32, GRB>((CRGB*)leds, LED_WIDTH);  //4 
+    %FastLED.addLeds<WS2812, 13, GRB>((CRGB*)leds, LED_WIDTH*1, LED_WIDTH);  //13
+    %FastLED.addLeds<WS2812, 16, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);  //16
+    %FastLED.addLeds<WS2812, 4, GRB>((CRGB*)leds, LED_WIDTH*3, LED_HEIGHT); // 33
+    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);       // 12 er en  killer x_x
+    //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);
+}
+// Notes:
+// DEFINE Start WIDTH CORRECTLY - or it will fuck the entire ESP. 
+// Inputting FEWER universes than defined, freezes ESP.      
+
+// Using SD card: 4, 13, 16, 32 and 33                      (5 pins total)  
+// Not using SD card: 2, 4, 13, 14, 15, 16, 32 and 33       (8 pins total)
+
+// FPS is sketchy above 1000 - 1600 leds generally.....
+// DMA implementation may be necessary
+
+
+
+
+//This function is begging of Artnet-Config. Clear prior .addLeds definition and rewrite with new specs
+void Pixel::clearLEDS()
+{
+    //FastLED.clearData ();
+}
+
+void Pixel::display(void){
+    FastLED.show();
+}
+
+void Pixel::blackout()
+{
+    FastLED.clear();
+    fill_solid(leds, NUM_LEDS, CRGB::Black);
+    FastLED.show();
+    FastLED.clear();
+}
+
+void Pixel::blueout()
+{
+    FastLED.clear();
+    fill_solid(leds, NUM_LEDS, CRGB::Blue);
+    FastLED.show();
+    FastLED.clear();
+}
+
+void Pixel::HSV()
+{
+    FastLED.clear();
+    CHSV color = CHSV(Pixel::Hue, Pixel::Sat, Pixel::Val);
+    fill_solid(leds, NUM_LEDS, color);
+    FastLED.show();
+    FastLED.clear();
+}

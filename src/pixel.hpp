@@ -1,8 +1,8 @@
 #include "FastLED.h"
 
 //The following has to be adapted to your specifications
-#define LED_WIDTH 100             // WIDTH is the amount of LEDS per output
-#define LED_HEIGHT 4            //    HEIGHT is the length of each output     
+#define LED_WIDTH 225             // WIDTH is the amount of LEDS per output
+#define LED_HEIGHT 1            //    HEIGHT is the length of each output     
                                 //REMEMBER TO CORRECTLY CHANGE FASTLED DEFINITIONS based on this
 #define NUM_LEDS LED_WIDTH*LED_HEIGHT
 
@@ -23,7 +23,7 @@ class Pixel {         // The class
     static void blackout(void);
 
     //Currently called in DMX mode
-    static void blueout(void);
+    static void blueout(void);  
 
     //To be used in standalone HSV mode
     static void HSV();
