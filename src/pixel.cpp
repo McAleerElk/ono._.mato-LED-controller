@@ -17,8 +17,8 @@ uint8_t * Pixel::getHandle(void){
 
 // DEFINE WIDTH CORRECTLY         // 4 & 13, 16, 32 and 33
 void Pixel::setup(void){
-    FastLED.addLeds<WS2812B, 32, GRB>((CRGB*)leds, LED_WIDTH);  //4 
-    //FastLED.addLeds<WS2812, 13, GRB>((CRGB*)leds, LED_WIDTH*1, LED_WIDTH);  //13
+    FastLED.addLeds<WS2812, 32, GRB>((CRGB*)leds, LED_WIDTH);  //4 
+    FastLED.addLeds<WS2812, 13, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);  //13
     //FastLED.addLeds<WS2812, 16, GRB>((CRGB*)leds, LED_WIDTH*2, LED_WIDTH);  //16
     //FastLED.addLeds<WS2812, 4, GRB>((CRGB*)leds, LED_WIDTH*3, LED_HEIGHT); // 33
     //FastLED.addLeds<WS2811, 33, GRB>((CRGB*)leds, LED_WIDTH*5, LED_WIDTH);       // 12 er en  killer x_x
