@@ -26,7 +26,7 @@ uint8_t * Pixel::getHandle(void){
 // DEFINE WIDTH CORRECTLY         // 4 & 13 seem totally safe  .... how about 16? 
 void Pixel::setup(void){
     
-    FastLED.addLeds<WS2812B, 13, RGB>(ledsRGB, getRGBWsize(NUM_LEDS));
+    FastLED.addLeds<WS2811, 33, RGB>(ledsRGB, getRGBWsize(NUM_LEDS));
 
     //FastLED.addLeds<WS2811, 4, GRB>((CRGB*)leds, LED_WIDTH);
     //FastLED.addLeds<WS2811, 13, GRB>((CRGB*)leds, LED_WIDTH, LED_WIDTH);
