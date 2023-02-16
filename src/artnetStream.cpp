@@ -42,9 +42,9 @@ void ArtnetStream::setup() {
 }
 
 void ArtnetStream::loop() {
-    if (WebServerSetup::eth_connected == true){
+   // if (WebServerSetup::eth_connected == true){
       ArtnetStream::artnet.readFrame(); //ask to read a full frame
-    }
+    //}
 }
 
 void ArtnetStream::startrecord(){

@@ -17,6 +17,9 @@ class WebServerSetup {         // The class
     static bool eth_connected;
     
     static void setupETH();
+    static int setup_wireless(int state);
+    static void printWifiStatus();
+
     static void setup_pins();
     static void getRSSI();
     static void HandleClient();
