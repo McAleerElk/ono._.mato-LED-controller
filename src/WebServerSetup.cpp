@@ -427,7 +427,7 @@ void WebServerSetup::setupETH()
 {
   WiFi.onEvent(WiFiEvent);
   ETH.begin();
-  delay(2000);
+  //delay(2000);
   
 
   /********   Booting IP   **********/              // Will boot from New IP - only if pressed via webbrowser. 
@@ -468,7 +468,7 @@ void WebServerSetup::setupETH()
   {Serial.println("MDNS responder started");}
 
   while (WebServerSetup::eth_connected == false){
-    delay(1000);  // This here will fuck the entire system - especially webserver!!!!  Edit: Really?
+    delay(500);  // 
   }
 
   server.on("/",                  SendWebsite);                // Loads entire webpage (e.g. when hitting [refresh] in browser  )
@@ -485,6 +485,6 @@ void WebServerSetup::setupETH()
   server.on("/IPBOOT",            IPBoot);  
   server.on("/DefaultBOOT",       DefaultBoot);   
   
-  //Start server
+  //Start serverx$$
   server.begin();  
 }
