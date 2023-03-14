@@ -2,7 +2,7 @@
 
 //The following has to be adapted to your specifications
 #define LED_WIDTH  240             // WIDTH is the amount of LEDS per output
-#define LED_HEIGHT 2            //    HEIGHT is the length of each output     
+#define LED_HEIGHT 1            //    HEIGHT is the length of each output     
                                 //REMEMBER TO CORRECTLY CHANGE FASTLED DEFINITIONS based on this
 #define NUM_LEDS LED_WIDTH*LED_HEIGHT
 
