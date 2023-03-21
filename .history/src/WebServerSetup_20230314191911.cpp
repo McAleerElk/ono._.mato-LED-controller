@@ -6,6 +6,28 @@
 #include <ArtnetESP32.h>
 #include "preferences.hpp"
 
+
+/*********** Network credentials ***********/
+//#define LOCAL_SSID "TP-Link_44FD"
+//#define LOCAL_PASS "88713748"
+#define LOCAL_SSID "Apple Network da6ff7"
+#define LOCAL_PASS "jeanie18"
+//#define LOCAL_SSID "RebellaWifi"
+//#define LOCAL_PASS "getyourownwifi"
+//#define LOCAL_SSID "McA"
+//#define LOCAL_PASS "kodeneret"
+//#define LOCAL_SSID "Fibernet-60630060"
+//#define LOCAL_PASS "617dL3kW"
+
+/*********** soft AP credentials ***********/
+#define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
+#define AP_PASS "023456789"
+IPAddress PageIP(192, 168, 1, 1);   // for wireess? 
+IPAddress ip;                           // used for serial prints
+const char* SSIDname;           //SSID name sent to webserver
+
+signed int rssi;     //signal intensity variable
+
 //Global variables
 int WebServerSetup::MODE=0;           // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = record
 bool WebServerSetup::eth_connected=false;
@@ -51,6 +73,7 @@ uint8_t WebServerSetup::route1;         // -||-   (not yet in use)
 uint8_t WebServerSetup::route2;
 uint8_t WebServerSetup::route3;
 uint8_t WebServerSetup::route4;
+
 
 #define USE_STATIC_IP
 // This here wil change the behaviour o the code, if it doesn't get past MDNS:
@@ -423,6 +446,8 @@ void WiFiEvent(WiFiEvent_t event)
 //Select IP
 //Initialize webserver  
 //create .on page requests
+
+/*
 void WebServerSetup::setupETH()      
 {
   WiFi.onEvent(WiFiEvent);
@@ -430,7 +455,7 @@ void WebServerSetup::setupETH()
   delay(2000);
   
 
-  /********   Booting IP   **********/              // Will boot from New IP - only if pressed via webbrowser. 
+  // *******   Booting IP   *********            // Will boot from New IP - only if pressed via webbrowser. 
                                                     // Otherwise it will boot with default IP address to avoid ***loosing the device***.
 
   uint8_t  lol = 0;  // does litterally nothing... but necessary
@@ -462,7 +487,7 @@ void WebServerSetup::setupETH()
       
   }
   Pref::SaveEEPROM(Pref::namespaceIP,Pref::BoolIP, 0);         // return boot state to DEFAULT no matter what...
-  /********   Booting IP END  ******/
+  //*******   Booting IP END  *****
 
   if (MDNS.begin("esp32")) 
   {Serial.println("MDNS responder started");}
@@ -487,4 +512,85 @@ void WebServerSetup::setupETH()
   
   //Start server
   server.begin();  
+}
+
+*/
+
+
+// I think I got this code from the wifi example
+void WebServerSetup::printWifiStatus() {
+
+  // print the SSID of the  network you're attached to:
+  Serial.print("SSID: ");
+  Serial.println(WiFi.SSID());
+
+  // print your WiFi shield's IP address:
+  ip = WiFi.localIP();
+  Serial.print("IP Address: ");
+  Serial.println(ip);
+
+  // print the received signal strength:
+  rssi = WiFi.RSSI();
+  Serial.print("signal strength (RSSI):");
+  Serial.print(rssi);
+  Serial.println(" dBm");
+  // print where to go in a browser:
+  Serial.print("Open http://");
+  Serial.println(ip);
+}
+
+
+// void WebServerSetup::setupETH()
+int WebServerSetup::setup_wireless (int state) 
+{
+ if (state == 1)  // Connect to wifi
+  {
+    Serial.println("starting server on WiFi");
+    SSIDname = LOCAL_SSID; 
+    WiFi.disconnect();
+    WiFi.begin(LOCAL_SSID, LOCAL_PASS);
+    while (WiFi.status() != WL_CONNECTED) 
+    {
+      delay(200);
+      Serial.print(".");
+    }
+    Serial.print("IP address: "); Serial.println(WiFi.localIP());
+    Actual_IP = WiFi.localIP();
+    state = 1;
+  }
+  if (state == 0) // Access point
+  {
+    Serial.println("starting server as Acces Point");
+    SSIDname = AP_SSID; 
+    WiFi.disconnect(); 
+    WiFi.softAP(AP_SSID, AP_PASS);
+    delay(100);
+    WiFi.softAPConfig(PageIP, gateway, subnet);
+    delay(100);
+    Actual_IP = WiFi.softAPIP();
+    Serial.print("IP address: "); Serial.println(Actual_IP);
+    state = 0;
+  }
+
+
+  printWifiStatus(); // For debugging and knowing IP address in serial monitor 
+  
+
+  server.on("/",                  SendWebsite);                // Loads entire webpage (e.g. when hitting [refresh] in browser  )
+
+  server.on("/xml",               SendXML);                    // upon ESP getting a specific /xxxxxx string, the ESP will 
+  server.on("/UPDATE_SLIDER1",    SliderH);                    // execute the .on call which triggers a corresponding function()
+  server.on("/UPDATE_SLIDER2",    SliderS); 
+  server.on("/UPDATE_SLIDER3",    SliderV); 
+  server.on("/BUTTON_0",          ProcessButtonLED);          
+  server.on("/led_set",           ModeFunction);            
+  server.on("/artnet_config",     ArtnetConfig);   
+  server.on("/HSV",               HSVjson);   
+  server.on("/IPCONFIG",          IPConfig);   
+  server.on("/IPBOOT",            IPBoot);  
+  server.on("/DefaultBOOT",       DefaultBoot);   
+  
+  //Start server
+  server.begin();  
+    return state;
 }

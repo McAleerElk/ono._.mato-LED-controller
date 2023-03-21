@@ -8,10 +8,10 @@
 
 
 /*********** Network credentials ***********/
-#define LOCAL_SSID "TP-Link_44FD"
-#define LOCAL_PASS "88713748"
-//#define LOCAL_SSID "Apple Network da6ff7"
-//#define LOCAL_PASS "jeanie18"
+//#define LOCAL_SSID "TP-Link_44FD"
+//#define LOCAL_PASS "88713748"
+#define LOCAL_SSID "Apple Network da6ff7"
+#define LOCAL_PASS "jeanie18"
 //#define LOCAL_SSID "RebellaWifi"
 //#define LOCAL_PASS "getyourownwifi"
 //#define LOCAL_SSID "McA"

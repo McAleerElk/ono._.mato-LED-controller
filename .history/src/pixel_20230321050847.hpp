@@ -1,7 +1,7 @@
 #include "FastLED.h"
 
 //The following has to be adapted to your specifications
-#define LED_WIDTH  64*2             // WIDTH is the amount of LEDS per output
+#define LED_WIDTH  64             // WIDTH is the amount of LEDS per output
 #define LED_HEIGHT 1            //    HEIGHT is the length of each output     
                                 //REMEMBER TO CORRECTLY CHANGE FASTLED DEFINITIONS based on this
 #define NUM_LEDS LED_WIDTH*LED_HEIGHT
