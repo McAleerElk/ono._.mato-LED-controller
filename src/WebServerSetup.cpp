@@ -10,14 +10,17 @@
 /*********** Network credentials ***********/
 //#define LOCAL_SSID "TP-Link_44FD"
 //#define LOCAL_PASS "88713748"
-#define LOCAL_SSID "Apple Network da6ff7"
-#define LOCAL_PASS "jeanie18"
+//#define LOCAL_SSID "Apple Network da6ff7"
+//#define LOCAL_PASS "jeanie18"
 //#define LOCAL_SSID "RebellaWifi"
 //#define LOCAL_PASS "getyourownwifi"
 //#define LOCAL_SSID "McA"
 //#define LOCAL_PASS "kodeneret"
 //#define LOCAL_SSID "Fibernet-60630060"
 //#define LOCAL_PASS "617dL3kW"
+
+#define LOCAL_SSID "Waoo4920_4H44"
+#define LOCAL_PASS "hnpp4498"
 
 /*********** soft AP credentials ***********/
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
