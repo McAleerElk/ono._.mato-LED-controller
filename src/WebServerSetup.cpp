@@ -8,16 +8,29 @@
 
 
 /*********** Network credentials ***********/
+
 //#define LOCAL_SSID "TP-Link_44FD"
 //#define LOCAL_PASS "88713748"
-#define LOCAL_SSID "Apple Network da6ff7"
-#define LOCAL_PASS "jeanie18"
+
+//#define LOCAL_SSID "Apple Network da6ff7"
+//#define LOCAL_PASS "jeanie18"
+
 //#define LOCAL_SSID "RebellaWifi"
 //#define LOCAL_PASS "getyourownwifi"
+
 //#define LOCAL_SSID "McA"
 //#define LOCAL_PASS "kodeneret"
+
 //#define LOCAL_SSID "Fibernet-60630060"
 //#define LOCAL_PASS "617dL3kW"
+
+//#define LOCAL_SSID "Waoo4920_4H44"
+//#define LOCAL_PASS "hnpp4498"
+
+#define LOCAL_SSID "Musiknet"
+#define LOCAL_PASS "Musik1234"
+
+
 
 /*********** soft AP credentials ***********/
 #define AP_SSID "Hackspot" //   "Hackstage <•> HackSpot"
@@ -29,7 +42,7 @@ const char* SSIDname;           //SSID name sent to webserver
 signed int rssi;     //signal intensity variable
 
 //Global variables
-int WebServerSetup::MODE=0;           // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = record
+int WebServerSetup::MODE=3;           // 0 = off, 1 = artnet, 2 = DMX, 3 = Standalone, 4 = playback, 5 = record
 bool WebServerSetup::eth_connected=false;
 
 //Local variables
