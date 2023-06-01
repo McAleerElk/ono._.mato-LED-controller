@@ -43,6 +43,9 @@
 // note R"KEYWORD( html page code )KEYWORD"; 
 // again I hate strings, so char is it and this method let's us write naturally
 
+
+//Seb note: A lot of HTML code has been commented out with <!-- and --> to simplify interface while keeping data
+
 const char PAGE_MAIN[] PROGMEM = R"=====(
 <!DOCTYPE html>
 <html lang="en" class="js-focus-visible">
@@ -87,15 +90,24 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       transition: all 200ms ease-in-out;
       background-color: #00AA00;
     }
+
     .fanrpmslider {
-      width: 30%;
-      height: 55px;
+      width: 100%;
+      height: 200px;
       outline: none;
-      height: 25px;
+      height: 100px;
     }
+
+    .DOPEslider {
+      width: 100%;
+      height: 200px;
+      outline: none;
+      height: 100px;
+    }
+
     .bodytext {
       font-family: "Verdana", "Arial", sans-serif;
-      font-size: 24px;
+      font-size: 50px;
       text-align: left;
       font-weight: light;
       border-radius: 5px;
@@ -170,7 +182,7 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     .category {
       font-family: "Verdana", "Arial", sans-serif;
       font-weight: bold;
-      font-size: 32px;
+      font-size: 60px;
       line-height: 50px;
       padding: 20px 10px 0px 10px;
       color: #000000;
@@ -246,23 +258,122 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
     table tr:last-child td:last-child {
       border-bottom-right-radius: 5px;
     }
-    
+
+
+    <!-- start
+
+    DOPEslider
+
+    -->
+
+    input[type=range] {
+  height: 65px;
+  -webkit-appearance: none;
+  margin: 10px 0;
+  width: 100%;
+}
+input[type=range]:focus {
+  outline: none;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 22px;
+  cursor: pointer;
+  animate: 0.2s;
+  box-shadow: 1px 1px 1px #000000;
+  background: #0A000F;
+  border-radius: 36px;
+  border: 1px solid #000000;
+}
+input[type=range]::-webkit-slider-thumb {
+  box-shadow: 1px 1px 1px #000000;
+  border: 8px solid #000000;
+  height: 50px;
+  width: 42px;
+  border-radius: 50px;
+  background: #FFFFFF;
+  cursor: pointer;
+  -webkit-appearance: none;
+  margin-top: -18.5px;
+}
+input[type=range]:focus::-webkit-slider-runnable-track {
+  background: #0A000F;
+}
+input[type=range]::-moz-range-track {
+  width: 100%;
+  height: 22px;
+  cursor: pointer;
+  animate: 0.2s;
+  box-shadow: 1px 1px 1px #000000;
+  background: #0A000F;
+  border-radius: 36px;
+  border: 1px solid #000000;
+}
+input[type=range]::-moz-range-thumb {
+  box-shadow: 1px 1px 1px #000000;
+  border: 8px solid #000000;
+  height: 50px;
+  width: 42px;
+  border-radius: 50px;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+input[type=range]::-ms-track {
+  width: 100%;
+  height: 22px;
+  cursor: pointer;
+  animate: 0.2s;
+  background: transparent;
+  border-color: transparent;
+  color: transparent;
+}
+input[type=range]::-ms-fill-lower {
+  background: #0A000F;
+  border: 1px solid #000000;
+  border-radius: 72px;
+  box-shadow: 1px 1px 1px #000000;
+}
+input[type=range]::-ms-fill-upper {
+  background: #0A000F;
+  border: 1px solid #000000;
+  border-radius: 72px;
+  box-shadow: 1px 1px 1px #000000;
+}
+input[type=range]::-ms-thumb {
+  margin-top: 1px;
+  box-shadow: 1px 1px 1px #000000;
+  border: 8px solid #000000;
+  height: 50px;
+  width: 42px;
+  border-radius: 50px;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+input[type=range]:focus::-ms-fill-lower {
+  background: #0A000F;
+}
+input[type=range]:focus::-ms-fill-upper {
+  background: #0A000F;
+}
+
+
+    <!-- end
+
+    DOPEslider
+
+    -->
+
   </style>
   <body style="background-color: #efefef" onload="process()">
   
     <header>
       <div class="navbar fixed-top">
           <div class="container">
-            <div class="navtitle">Hackstage</div>
-            <div class="navdata" id = "date">mm/dd/yyyy</div>
-            <div class="navheading">DATE</div><br>
-            <div class="navdata" id = "time">00:00:00</div>
-            <div class="navheading">TIME</div>
-            
+            <div class="navtitle">The Studio Pendant</div>            
           </div>
       </div>
     </header>
-
+<!--
     <main class="container" style="margin-top:70px">
       <div class="category">Ethernet</div>
       <!br>
@@ -282,7 +393,9 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
         <td><div class="bodytext"><span id="IP0"></span>.<span id="IP1"></span>.<span id="IP2"></span>.<span id="IP3"></span></div></td>
         <td><div class="bodytext">255.255.0.0</div></td>
       </table>
+-->
 
+<!--
     <header>
       <main class="container" style="margin-top:5px">
         <div class="category">Configure IP</div>
@@ -303,7 +416,10 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
         <td><div class="bodytext"> or </div></td>
          <button type="button" class = "btngood" id = "defaultIP" onclick="defaultIP()">Default IP</button>
     </header>
+-->
 
+
+<!--
     <div class="category">Mode <span id="displaymode"></span> </div>
      
     <div>
@@ -314,26 +430,29 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
       <button class="btn" onclick="send(4)">Playback   </button>
       <button class="btn" onclick="send(5)">Record    </button>
     </div>
+-->
+
 
     <header>
-       <main class="container" style="margin-top:10px">
-        <div class="category">Standalone HSV</div>  
+       <main class="container" style="margin-top:70px">
+        <div class="category"></div>  
     </header>
-    <div class="bodytext">Hue: <span id="HueRange"></span></div>
+    <div class="bodytext">Hue <span id="HueRange"></span></div>
     <br>
     <input type="range" class="fanrpmslider" min="0" max="255" value = "0" width = "0%" oninput="SliderH(this.value)"/>
     <br>
-    <div class="bodytext">Saturation: <span id="SatRange"></span></div>
+    <div class="bodytext">Saturation <span id="SatRange"></span></div>
     <br>
     <input type="range" class="fanrpmslider" min="0" max="255" value = "0" width = "0%" oninput="SliderS(this.value)"/>
     <br>
-    <div class="bodytext">Intensity: <span id="ValRange"></span></div>
+    <div class="bodytext">Intensity <span id="ValRange"></span></div>
     <br>
     <input type="range" class="fanrpmslider" min="0" max="255" value = "0" width = "0%" oninput="SliderV(this.value)"/>
     <br>
     <button type="button" class = "btn" id = "saveHSV" onclick="SaveHSV()">Save HSV preferences</button>
     <div class="bodytext"></div>
 
+<!--
     <header>
       <main class="container" style="margin-top:10px">
         <div class="category">Configure Art-net</div>
@@ -349,14 +468,20 @@ const char PAGE_MAIN[] PROGMEM = R"=====(
         <input type = "text" name = "uni" placeholder="[0 - 170]"/>
     </form>
  </header>
-    
+-->
+
+
+<!--
     <div class="category">Other controls</div>
     <button type="button" class = "btn" id = "btn0" onclick="ButtonBuiltIn()">Toggle</button>
     <div class="bodytext">Built-in LED</div>
     </div>
-    
+-->
+
+
+
   </main>
-  <footer div class="foot" id = "temp" >Hackstage - Art-net  </div></footer>
+  <footer div class="foot" id = "temp" >Z i n g</div></footer>
   
   </body>
   <script type = "text/javascript">

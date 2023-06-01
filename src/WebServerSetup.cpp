@@ -72,6 +72,12 @@ IPAddress local_ip(169, 254, 1, 110);   // DEFAULT boot config
 IPAddress subnet(255, 255, 0, 0); 
 IPAddress gateway(0,0,0,0);
 
+
+IPAddress staticIP(192, 168, 1, 90);
+IPAddress gatewayS(192, 168, 1, 1);
+IPAddress subnetS(255, 255, 0, 0);
+IPAddress dnsS(192, 168, 1, 1);
+
 uint8_t WebServerSetup::IP1;            // For storing to EEPROM and booting with new config
 uint8_t WebServerSetup::IP2;
 uint8_t WebServerSetup::IP3;
@@ -531,7 +537,7 @@ void WebServerSetup::setupETH()
 
 
 // I think I got this code from the wifi example
-void WebServerSetup::printWifiStatus() {
+void WebServerSetup:: printWifiStatus() {
 
   // print the SSID of the  network you're attached to:
   Serial.print("SSID: ");
@@ -553,7 +559,6 @@ void WebServerSetup::printWifiStatus() {
 }
 
 
-// void WebServerSetup::setupETH()
 int WebServerSetup::setup_wireless (int state) 
 {
  if (state == 1)  // Connect to wifi
@@ -561,7 +566,15 @@ int WebServerSetup::setup_wireless (int state)
     Serial.println("starting server on WiFi");
     SSIDname = LOCAL_SSID; 
     WiFi.disconnect();
+
+
+    if (WiFi.config(staticIP, gatewayS, subnetS, dnsS, dnsS) == false) 
+    {
+      Serial.println("Configuration failed.");
+    }
+
     WiFi.begin(LOCAL_SSID, LOCAL_PASS);
+    
     while (WiFi.status() != WL_CONNECTED) 
     {
       delay(200);
